@@ -6,6 +6,25 @@ namespace Aprint.Tests.Settings;
 [Collection("Localization")]
 public sealed class SettingsFormTests
 {
+    [Fact]
+    public void JapaneseLanguageIsSelectedFromSavedSettings()
+    {
+        var previousCulture = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            AppLocalization.ApplyCulture(AppLocalization.JapaneseCode);
+            using var form = new SettingsForm(new AppSettings { Language = AppLocalization.JapaneseCode });
+            var generalTab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages[0];
+            var language = Assert.IsType<ComboBox>(generalTab.Controls["cmbLanguage"]);
+
+            Assert.Equal("日本語", language.SelectedItem?.ToString());
+        }
+        finally
+        {
+            AppLocalization.ApplyCulture(previousCulture.Name);
+        }
+    }
+
     [Theory]
     [InlineData("pt-BR", true, "Exibir rótulos nos botões")]
     [InlineData("pt-BR", false, "Exibir rótulos nos botões")]
@@ -129,6 +148,7 @@ public sealed class SettingsFormTests
     [InlineData("pt-BR", "Formato padrão da imagem:", "Imagem JPEG")]
     [InlineData("en-US", "Default image format:", "JPEG image")]
     [InlineData("es", "Formato de imagen predeterminado:", "Imagen JPEG")]
+    [InlineData("ja", "既定の画像形式:", "JPEG 画像")]
     public void DefaultScreenshotFormatIsLocalizedAndSelectedOnCaptureTab(
         string language,
         string expectedLabel,
@@ -160,6 +180,7 @@ public sealed class SettingsFormTests
     [Theory]
     [InlineData("es")]
     [InlineData("en-US")]
+    [InlineData("ja")]
     public void EditorOptionsDoNotOverlapLocalizedLabels(string language)
     {
         var previousCulture = System.Globalization.CultureInfo.CurrentUICulture;

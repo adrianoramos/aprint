@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="App.Name" xml:space="preserve"><value>Aprint</value></data>
+  <data name="App.AlreadyRunning" xml:space="preserve"><value>Aprint は既にシステムトレイで実行されています。</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>はじめに - Aprint</value></data>
+  <data name="Welcome.Heading" xml:space="preserve"><value>Aprint へようこそ</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>作業を中断せずに画像をキャプチャ、編集、共有できます。</value></data>
+  <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>できること</value></data>
+  <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- 画面全体または選択した範囲をキャプチャできます。複数のモニターにも対応しています。</value></data>
+  <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- 強調表示、描画、テキストの追加ができます。マスクやローカル OCR の候補で情報を隠せます。</value></data>
+  <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- 画像をコピー、保存、編集したり、キャプチャを Word 文書にまとめたりできます。</value></data>
+  <data name="Welcome.TrayHeading" xml:space="preserve"><value>Aprint の場所</value></data>
+  <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint は Windows の時計の近くにあるシステムトレイに表示されます。アイコンを右クリックするとメニューが開き、ダブルクリックするとキャプチャが始まります。ウィンドウが開いていなくても利用できます。</value></data>
+  <data name="Welcome.ShortcutsHeading" xml:space="preserve"><value>主なショートカット</value></data>
+  <data name="Welcome.ShortcutCapture" xml:space="preserve"><value>キャプチャを開始</value></data>
+  <data name="Welcome.ShortcutComplete" xml:space="preserve"><value>キャプチャを完了</value></data>
+  <data name="Welcome.ShortcutEditor" xml:space="preserve"><value>エディターに送る</value></data>
+  <data name="Welcome.ShortcutCopy" xml:space="preserve"><value>画像をコピー</value></data>
+  <data name="Welcome.ShortcutSave" xml:space="preserve"><value>画像を保存</value></data>
+  <data name="Welcome.ShortcutCancel" xml:space="preserve"><value>キャプチャをキャンセル</value></data>
+  <data name="Welcome.ShortcutNewCapture" xml:space="preserve"><value>エディターで新しいキャプチャ</value></data>
+  <data name="Welcome.ShortcutStartSession" xml:space="preserve"><value>文書セッションを開始</value></data>
+  <data name="Welcome.ShortcutEndSession" xml:space="preserve"><value>文書セッションを終了</value></data>
+  <data name="Welcome.Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Welcome.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Tray.CaptureNow" xml:space="preserve"><value>今すぐキャプチャ</value></data>
+  <data name="Tray.SelectArea" xml:space="preserve"><value>範囲を選択</value></data>
+  <data name="Capture.Region.Capture" xml:space="preserve"><value>キャプチャ</value></data>
+  <data name="Capture.Region.FullScreen" xml:space="preserve"><value>画面全体</value></data>
+  <data name="Capture.Region.CurrentScreen" xml:space="preserve"><value>画面</value></data>
+  <data name="Capture.Region.Screen" xml:space="preserve"><value>画面</value></data>
+  <data name="Capture.Region.FullScreenTooltip" xml:space="preserve"><value>画面全体をキャプチャ</value></data>
+  <data name="Capture.Region.CurrentScreenTooltip" xml:space="preserve"><value>現在の画面をキャプチャ</value></data>
+  <data name="Capture.Region.ScreenTooltip" xml:space="preserve"><value>画面 {0} をキャプチャ</value></data>
+  <data name="Capture.Region.SendToEditor" xml:space="preserve"><value>エディターに送る</value></data>
+  <data name="Capture.Region.Actions" xml:space="preserve"><value>キャプチャの操作</value></data>
+  <data name="Capture.Region.Drawing" xml:space="preserve"><value>描画</value></data>
+  <data name="Capture.Region.Freehand" xml:space="preserve"><value>フリーハンド</value></data>
+  <data name="Capture.Region.Line" xml:space="preserve"><value>直線</value></data>
+  <data name="Capture.Region.Arrow" xml:space="preserve"><value>矢印</value></data>
+  <data name="Capture.Region.Rectangle" xml:space="preserve"><value>四角形</value></data>
+  <data name="Capture.Region.Circle" xml:space="preserve"><value>円</value></data>
+  <data name="Capture.Region.Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Capture.Region.Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="Tray.CaptureFullScreen" xml:space="preserve"><value>画面全体をキャプチャ</value></data>
+  <data name="Tray.Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Tray.About" xml:space="preserve"><value>バージョン情報</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>終了</value></data>
+  <data name="Tray.IconText" xml:space="preserve"><value>Aprint - 画面キャプチャ</value></data>
+  <data name="Tray.SessionIconText" xml:space="preserve"><value>Aprint - セッション実行中</value></data>
+  <data name="Tray.StartSession" xml:space="preserve"><value>文書セッションを開始</value></data>
+  <data name="Tray.EndSession" xml:space="preserve"><value>文書セッションを終了</value></data>
+  <data name="Tray.SessionStarted" xml:space="preserve"><value>セッションを開始しました</value></data>
+  <data name="Tray.SessionReady" xml:space="preserve"><value>通常のキャプチャは文書に送られます。</value></data>
+  <data name="Tray.SessionStartError" xml:space="preserve"><value>セッションを開始できませんでした</value></data>
+  <data name="Tray.SessionTemplateMissing" xml:space="preserve"><value>設定で有効な .docx テンプレートを選択してください。</value></data>
+  <data name="Tray.SessionUseBlankTemplatePrompt" xml:space="preserve"><value>有効な Word テンプレートが見つかりません。空の Word 文書でセッションを開始しますか？</value></data>
+  <data name="Tray.SessionEnded" xml:space="preserve"><value>セッションを終了しました</value></data>
+  <data name="Tray.SessionEmpty" xml:space="preserve"><value>画像が追加されなかったため、文書は作成されませんでした。</value></data>
+  <data name="Tray.DocumentSaved" xml:space="preserve"><value>文書を保存しました</value></data>
+  <data name="Tray.SessionEndError" xml:space="preserve"><value>セッションを終了できませんでした</value></data>
+  <data name="Tray.SessionNotActive" xml:space="preserve"><value>実行中の文書セッションはありません。</value></data>
+  <data name="Tray.DocumentOperationInProgress" xml:space="preserve"><value>文書の処理が完了するまでお待ちください。</value></data>
+  <data name="Tray.ImageAddedToDocument" xml:space="preserve"><value>画像を文書に送信しました</value></data>
+  <data name="Tray.DocumentImageCount" xml:space="preserve"><value>画像数: {0}</value></data>
+  <data name="Tray.HotkeyRegisterError" xml:space="preserve"><value>グローバルショートカットを登録できませんでした。別のアプリで使用されている可能性があります。</value></data>
+  <data name="Tray.ScreenshotCaptured" xml:space="preserve"><value>画面をキャプチャしました</value></data>
+  <data name="Tray.EditorOpened" xml:space="preserve"><value>キャプチャを仕上げるためにエディターを開きました。</value></data>
+  <data name="Tray.ClipboardOnly" xml:space="preserve"><value>クリップボードにコピーしました。</value></data>
+  <data name="Tray.SavedTo" xml:space="preserve"><value>保存先: {0}</value></data>
+  <data name="Tray.BothSavedAndClipboard" xml:space="preserve"><value>クリップボードにコピーし、次の場所に保存しました: {0}</value></data>
+  <data name="Tray.CapturedFallback" xml:space="preserve"><value>画面をキャプチャしました。</value></data>
+  <data name="Tray.CaptureError" xml:space="preserve"><value>画面キャプチャエラー</value></data>
+  <data name="Tray.ScreenshotSaved" xml:space="preserve"><value>画面キャプチャを保存しました</value></data>
+  <data name="Tray.ScreenshotCopied" xml:space="preserve"><value>画面キャプチャをコピーしました</value></data>
+  <data name="Tray.OpenError" xml:space="preserve"><value>開く際にエラーが発生しました</value></data>
+  <data name="Tray.AboutText" xml:space="preserve"><value>企業環境向けの高機能で柔軟な画面キャプチャツールです。画像の収集や送信を行わず、プライバシーとデータの安全性を重視しています。</value></data>
+  <data name="Tray.AboutAuthor" xml:space="preserve"><value>作成者: Adriano Ramos da Silva</value></data>
+  <data name="Tray.AboutVersion" xml:space="preserve"><value>バージョン {0}</value></data>
+  <data name="Tray.AboutLinkedIn" xml:space="preserve"><value>linkedin.com/in/adrianorsilva</value></data>
+  <data name="Tray.AboutLinkedInToolTip" xml:space="preserve"><value>お役に立てたら、ぜひご連絡ください。</value></data>
+  <data name="Tray.AboutClose" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Tray.AboutTitle" xml:space="preserve"><value>バージョン情報</value></data>
+  <data name="Settings.FormTitle" xml:space="preserve"><value>Aprint - 設定</value></data>
+  <data name="Settings.HotkeyGroup" xml:space="preserve"><value>ショートカット</value></data>
+  <data name="Settings.CaptureHotkeyLabel" xml:space="preserve"><value>画像キャプチャのショートカット</value></data>
+  <data name="Settings.StartSessionHotkeyLabel" xml:space="preserve"><value>文書セッション開始のショートカット:</value></data>
+  <data name="Settings.EndSessionHotkeyLabel" xml:space="preserve"><value>文書セッション終了のショートカット:</value></data>
+  <data name="Settings.SessionGroup" xml:space="preserve"><value>セッション</value></data>
+  <data name="Settings.DocumentTemplateLabel" xml:space="preserve"><value>文書テンプレート (.docx):</value></data>
+  <data name="Settings.DocumentOutputFolderLabel" xml:space="preserve"><value>文書の保存先フォルダー:</value></data>
+  <data name="Settings.DocumentTemplateFilter" xml:space="preserve"><value>Word 文書 (*.docx)|*.docx</value></data>
+  <data name="Settings.CloseEditorAfterDocumentSend" xml:space="preserve"><value>画像を文書に送信した後、エディターを閉じる</value></data>
+  <data name="Settings.CloseAllEditorsOnSessionEnd" xml:space="preserve"><value>セッション終了時にすべてのエディターを閉じる</value></data>
+  <data name="Settings.SaveDocumentWithoutPrompt" xml:space="preserve"><value>確認せずに文書を保存する</value></data>
+  <data name="Settings.DuplicateHotkeys" xml:space="preserve"><value>キャプチャ、開始、終了のショートカットには異なるキーを設定してください。</value></data>
+  <data name="Settings.InvalidDocumentTemplate" xml:space="preserve"><value>テンプレートとして使用する既存の .docx ファイルを選択してください。</value></data>
+  <data name="Capture.Region.SendToDocument" xml:space="preserve"><value>文書に送る</value></data>
+  <data name="Editor.SendToDocument" xml:space="preserve"><value>文書に送る</value></data>
+  <data name="Settings.ForcePrintScreen" xml:space="preserve"><value>Print Screen キーでキャプチャする</value></data>
+  <data name="Settings.CaptureModeGroup" xml:space="preserve"><value>キャプチャモード</value></data>
+  <data name="Settings.CaptureGroup" xml:space="preserve"><value>キャプチャ</value></data>
+  <data name="Settings.CaptureModeLabel" xml:space="preserve"><value>キャプチャモード:</value></data>
+  <data name="Settings.CaptureAllScreens" xml:space="preserve"><value>既定（画面全体）</value></data>
+  <data name="Settings.CaptureCursorScreen" xml:space="preserve"><value>カーソルのある画面</value></data>
+  <data name="Settings.CaptureSelectArea" xml:space="preserve"><value>範囲を選択</value></data>
+  <data name="Settings.ActionGroup" xml:space="preserve"><value>キャプチャ後の操作:</value></data>
+  <data name="Settings.SavePathLabel" xml:space="preserve"><value>ファイルの保存先フォルダー:</value></data>
+  <data name="Settings.DefaultScreenshotFormat" xml:space="preserve"><value>既定の画像形式:</value></data>
+  <data name="Settings.ScreenshotFormatPng" xml:space="preserve"><value>PNG 画像</value></data>
+  <data name="Settings.ScreenshotFormatJpeg" xml:space="preserve"><value>JPEG 画像</value></data>
+  <data name="Settings.ScreenshotFormatBmp" xml:space="preserve"><value>BMP 画像</value></data>
+  <data name="Settings.Browse" xml:space="preserve"><value>参照(&amp;B)...</value></data>
+  <data name="Settings.SaveToDiskOnly" xml:space="preserve"><value>ディスクに保存</value></data>
+  <data name="Settings.ClipboardOnly" xml:space="preserve"><value>クリップボードにコピー</value></data>
+  <data name="Settings.NotificationClickGroup" xml:space="preserve"><value>通知バルーンをクリックしたとき</value></data>
+  <data name="Settings.ClickNone" xml:space="preserve"><value>何もしない</value></data>
+  <data name="Settings.ClickOpenFolder" xml:space="preserve"><value>フォルダーを開く</value></data>
+  <data name="Settings.ClickOpenFile" xml:space="preserve"><value>ファイルを開く</value></data>
+  <data name="Settings.ClickOpenEditor" xml:space="preserve"><value>エディターを開く</value></data>
+  <data name="Settings.GeneralGroup" xml:space="preserve"><value>全般</value></data>
+  <data name="Settings.EditorGroup" xml:space="preserve"><value>エディター</value></data>
+  <data name="Settings.NotificationClickLabel" xml:space="preserve"><value>通知をクリックしたとき:</value></data>
+  <data name="Settings.OpenEditorAfterCapture" xml:space="preserve"><value>キャプチャ後にエディターを開く</value></data>
+  <data name="Settings.OutsideCaptureClickActionLabel" xml:space="preserve"><value>キャプチャ範囲の外をクリックしたとき:</value></data>
+  <data name="Settings.OutsideClickSelectNewArea" xml:space="preserve"><value>新しい範囲を選択</value></data>
+  <data name="Settings.OutsideClickExit" xml:space="preserve"><value>選択モードを終了</value></data>
+  <data name="Settings.OutsideClickNone" xml:space="preserve"><value>何もしない</value></data>
+  <data name="Settings.ShowToolLabels" xml:space="preserve"><value>ボタンにラベルを表示する</value></data>
+  <data name="Settings.SaveEditorImageWithoutPrompt" xml:space="preserve"><value>確認せずに保存する</value></data>
+  <data name="Settings.CloseEditorOnCopyOrSave" xml:space="preserve"><value>画像のコピーまたは保存後にエディターを閉じる</value></data>
+  <data name="Settings.AutoCloseEditorWhenInactive" xml:space="preserve"><value>操作しないときに自動的に閉じる</value></data>
+  <data name="Settings.Inactivity30Seconds" xml:space="preserve"><value>30 秒</value></data>
+  <data name="Settings.Inactivity1Minute" xml:space="preserve"><value>1 分</value></data>
+  <data name="Settings.Inactivity3Minutes" xml:space="preserve"><value>3 分</value></data>
+  <data name="Settings.Inactivity5Minutes" xml:space="preserve"><value>5 分</value></data>
+  <data name="Settings.ShowNotification" xml:space="preserve"><value>キャプチャ後に通知を表示する</value></data>
+  <data name="Settings.PlaySound" xml:space="preserve"><value>キャプチャ後に Windows の通知音を鳴らす</value></data>
+  <data name="Settings.StartWithWindows" xml:space="preserve"><value>Windows の起動時に自動的に開始する</value></data>
+  <data name="Settings.StartupError" xml:space="preserve"><value>Windows のスタートアップ設定を読み取りまたは変更できませんでした: {0}</value></data>
+  <data name="Settings.StartupBlocked" xml:space="preserve"><value>Windows によってスタートアップの変更がブロックされました。スタートアップアプリの設定または管理者のポリシーを確認してください。</value></data>
+  <data name="Settings.LanguageLabel" xml:space="preserve"><value>言語:</value></data>
+  <data name="Settings.LanguageSystem" xml:space="preserve"><value>システムの言語を使用</value></data>
+  <data name="Settings.LanguagePortugueseBrazil" xml:space="preserve"><value>ポルトガル語（ブラジル）</value></data>
+  <data name="Settings.LanguageEnglishUs" xml:space="preserve"><value>英語（米国）</value></data>
+  <data name="Settings.LanguageSpanish" xml:space="preserve"><value>スペイン語</value></data>
+  <data name="Settings.LanguageJapanese" xml:space="preserve"><value>日本語</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>保存(&amp;S)</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>キャンセル(&amp;C)</value></data>
+  <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>キャプチャの保存先フォルダーを選択してください</value></data>
+  <data name="Settings.InvalidFolder" xml:space="preserve"><value>有効な保存先フォルダーを指定してください。</value></data>
+  <data name="Settings.WarningTitle" xml:space="preserve"><value>Aprint</value></data>
+  <data name="Settings.SelectModifier" xml:space="preserve"><value>ショートカットには修飾キー（Ctrl、Shift、Alt、Win）を少なくとも 1 つ選択してください。</value></data>
+  <data name="Editor.FormTitle" xml:space="preserve"><value>Aprint - エディター</value></data>
+  <data name="Editor.LineColor" xml:space="preserve"><value>線の色</value></data>
+  <data name="Editor.LineWidth" xml:space="preserve"><value>線の太さ</value></data>
+  <data name="Editor.TextColor" xml:space="preserve"><value>文字色</value></data>
+  <data name="Editor.FillColor" xml:space="preserve"><value>塗りつぶしの色</value></data>
+  <data name="Editor.NoFill" xml:space="preserve"><value>塗りつぶしなし</value></data>
+  <data name="Editor.Freehand" xml:space="preserve"><value>フリーハンド</value></data>
+  <data name="Editor.Line" xml:space="preserve"><value>直線</value></data>
+  <data name="Editor.Arrow" xml:space="preserve"><value>矢印</value></data>
+  <data name="Editor.Rectangle" xml:space="preserve"><value>四角形</value></data>
+  <data name="Editor.Circle" xml:space="preserve"><value>円</value></data>
+  <data name="Editor.Counter" xml:space="preserve"><value>番号</value></data>
+  <data name="Editor.CounterOptions" xml:space="preserve"><value>番号の設定</value></data>
+  <data name="Editor.CounterSize" xml:space="preserve"><value>番号のサイズ</value></data>
+  <data name="Editor.CounterTextColor" xml:space="preserve"><value>番号の文字色</value></data>
+  <data name="Editor.CounterCircleColor" xml:space="preserve"><value>円の色</value></data>
+  <data name="Editor.Mask" xml:space="preserve"><value>マスク</value></data>
+  <data name="Editor.MaskOptions" xml:space="preserve"><value>マスクの設定</value></data>
+  <data name="Editor.MaskColor" xml:space="preserve"><value>マスクの色</value></data>
+  <data name="Editor.Highlight" xml:space="preserve"><value>強調表示</value></data>
+  <data name="Editor.HighlightSize" xml:space="preserve"><value>強調表示の太さ</value></data>
+  <data name="Editor.HighlightColor" xml:space="preserve"><value>強調表示の色</value></data>
+  <data name="Editor.Customize" xml:space="preserve"><value>カスタマイズ...</value></data>
+  <data name="Editor.Font" xml:space="preserve"><value>フォントを選択...</value></data>
+  <data name="Editor.FontSize" xml:space="preserve"><value>フォントサイズ</value></data>
+  <data name="Editor.Text" xml:space="preserve"><value>テキスト</value></data>
+  <data name="Editor.Crop" xml:space="preserve"><value>トリミング</value></data>
+  <data name="Editor.ConfirmCrop" xml:space="preserve"><value>確定</value></data>
+  <data name="Editor.CancelCrop" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Editor.ConfirmCropToolTip" xml:space="preserve"><value>確定 (Enter)</value></data>
+  <data name="Editor.CancelCropToolTip" xml:space="preserve"><value>キャンセル (Esc)</value></data>
+  <data name="Editor.TextFormatting" xml:space="preserve"><value>文字の書式</value></data>
+  <data name="Editor.TextBold" xml:space="preserve"><value>太字</value></data>
+  <data name="Editor.TextItalic" xml:space="preserve"><value>斜体</value></data>
+  <data name="Editor.TextUnderline" xml:space="preserve"><value>下線</value></data>
+  <data name="Editor.TextStrikeout" xml:space="preserve"><value>取り消し線</value></data>
+  <data name="Editor.Filled" xml:space="preserve"><value>塗りつぶし</value></data>
+  <data name="Editor.Pixelated" xml:space="preserve"><value>モザイク</value></data>
+  <data name="Editor.PixelatedSize" xml:space="preserve"><value>モザイクのサイズ</value></data>
+  <data name="Editor.Undo" xml:space="preserve"><value>元に戻す</value></data>
+  <data name="Editor.Redo" xml:space="preserve"><value>やり直す</value></data>
+  <data name="Editor.Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="Editor.NewCapture" xml:space="preserve"><value>新しいキャプチャ</value></data>
+  <data name="Editor.SaveAs" xml:space="preserve"><value>保存</value></data>
+  <data name="Editor.DrawSection" xml:space="preserve"><value>描画:</value></data>
+  <data name="Editor.MaskSection" xml:space="preserve"><value>マスク:</value></data>
+  <data name="Editor.SaveFilter" xml:space="preserve"><value>PNG 画像|*.png|JPEG 画像|*.jpg|ビットマップ画像|*.bmp</value></data>
+  <data name="Editor.AutomaticMask" xml:space="preserve"><value>自動マスク</value></data>
+  <data name="Editor.AutomaticMaskScanning" xml:space="preserve"><value>マスクするテキストを検出しています...</value></data>
+  <data name="Editor.AutomaticMaskReviewHint" xml:space="preserve"><value>Space を押して元の画像を表示し、行をクリックすると表示したままにできます。ドラッグで範囲を追加し、Enter で適用します。</value></data>
+  <data name="Editor.AutomaticMaskRevealActive" xml:space="preserve"><value>Space を押しています。テキストをクリックすると表示したままにできます。離すと確認画面に戻ります。</value></data>
+  <data name="Editor.AutomaticMaskNoRegions" xml:space="preserve"><value>テキストが検出されませんでした。共有前に画像を確認してください。</value></data>
+  <data name="Editor.AutomaticMaskUnavailable" xml:space="preserve"><value>OCR を利用できません。テキストのマスクは適用されませんでした。</value></data>
+  <data name="Editor.ApplyAutomaticMask" xml:space="preserve"><value>マスクを適用</value></data>
+  <data name="Editor.CancelAutomaticMask" xml:space="preserve"><value>マスクをキャンセル</value></data>
+  <data name="Editor.ApplyAutomaticMaskToolTip" xml:space="preserve"><value>マスクを適用 (Enter)</value></data>
+  <data name="Editor.CancelAutomaticMaskToolTip" xml:space="preserve"><value>マスクをキャンセル (Esc)</value></data>
+  <data name="Editor.AutomaticMaskApplied" xml:space="preserve"><value>画像にマスクを適用しました。</value></data>
+  <data name="Editor.AutomaticMaskNoSelection" xml:space="preserve"><value>マスクする範囲が選択されていません。</value></data>
+  <data name="Settings.RememberLastTool" xml:space="preserve"><value>最後に使用したエディターツールを記憶する</value></data>
+  <data name="Settings.DefaultEditorTool" xml:space="preserve"><value>既定のエディターツール:</value></data>
+  <data name="Settings.EditorStartDefault" xml:space="preserve"><value>通常のウィンドウ</value></data>
+  <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>最大化したウィンドウ</value></data>
+  <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>最小化したウィンドウ</value></data>
+  <data name="Settings.CopyAndSave" xml:space="preserve"><value>コピーしてディスクに保存</value></data>
+</root>

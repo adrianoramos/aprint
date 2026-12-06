@@ -489,6 +489,9 @@
   <data name="Settings.LanguageSpanish" xml:space="preserve">
     <value>Spanish</value>
   </data>
+  <data name="Settings.LanguageJapanese" xml:space="preserve">
+    <value>Japanese</value>
+  </data>
   <data name="Settings.Save" xml:space="preserve">
     <value>&amp;Save</value>
   </data>

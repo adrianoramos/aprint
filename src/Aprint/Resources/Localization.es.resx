@@ -148,6 +148,7 @@
   <data name="Settings.LanguagePortugueseBrazil" xml:space="preserve"><value>Portugués (Brasil)</value></data>
   <data name="Settings.LanguageEnglishUs" xml:space="preserve"><value>Inglés (Estados Unidos)</value></data>
   <data name="Settings.LanguageSpanish" xml:space="preserve"><value>Español</value></data>
+  <data name="Settings.LanguageJapanese" xml:space="preserve"><value>Japonés</value></data>
   <data name="Settings.Save" xml:space="preserve"><value>&amp;Guardar</value></data>
   <data name="Settings.Cancel" xml:space="preserve"><value>&amp;Cancelar</value></data>
   <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>Selecciona la carpeta donde se guardarán las capturas</value></data>
