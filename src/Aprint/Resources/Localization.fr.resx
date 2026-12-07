@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="App.Name" xml:space="preserve"><value>Aprint</value></data>
+  <data name="App.AlreadyRunning" xml:space="preserve"><value>Aprint est déjà en cours d’exécution dans la zone de notification.</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Prise en main - Aprint</value></data>
+  <data name="Welcome.Heading" xml:space="preserve"><value>Bienvenue dans Aprint</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>Capturez, annotez et partagez des images sans interrompre votre travail.</value></data>
+  <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>Ce que vous pouvez faire</value></data>
+  <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- Capturez un écran entier ou sélectionnez une zone, y compris sur plusieurs moniteurs.</value></data>
+  <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- Surlignez, dessinez, ajoutez du texte et masquez des informations à l’aide de masques ou de suggestions OCR locales.</value></data>
+  <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- Copiez ou enregistrez des images, ouvrez-les dans l’éditeur ou rassemblez des captures dans un document Word.</value></data>
+  <data name="Welcome.TrayHeading" xml:space="preserve"><value>Où trouver Aprint</value></data>
+  <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint se trouve dans la zone de notification, près de l’horloge Windows. Cliquez avec le bouton droit sur son icône pour ouvrir le menu, ou double-cliquez pour démarrer une capture. L’application reste disponible même lorsqu’aucune fenêtre n’est ouverte.</value></data>
+  <data name="Welcome.ShortcutsHeading" xml:space="preserve"><value>Raccourcis principaux</value></data>
+  <data name="Welcome.ShortcutCapture" xml:space="preserve"><value>Démarrer une capture</value></data>
+  <data name="Welcome.ShortcutComplete" xml:space="preserve"><value>Terminer la capture</value></data>
+  <data name="Welcome.ShortcutEditor" xml:space="preserve"><value>Envoyer à l’éditeur</value></data>
+  <data name="Welcome.ShortcutCopy" xml:space="preserve"><value>Copier l’image</value></data>
+  <data name="Welcome.ShortcutSave" xml:space="preserve"><value>Enregistrer l’image</value></data>
+  <data name="Welcome.ShortcutCancel" xml:space="preserve"><value>Annuler la capture</value></data>
+  <data name="Welcome.ShortcutNewCapture" xml:space="preserve"><value>Nouvelle capture dans l’éditeur</value></data>
+  <data name="Welcome.ShortcutStartSession" xml:space="preserve"><value>Démarrer une session de document</value></data>
+  <data name="Welcome.ShortcutEndSession" xml:space="preserve"><value>Terminer une session de document</value></data>
+  <data name="Welcome.Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Welcome.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Tray.CaptureNow" xml:space="preserve"><value>Capturer maintenant</value></data>
+  <data name="Tray.SelectArea" xml:space="preserve"><value>Sélectionner une zone</value></data>
+  <data name="Capture.Region.Capture" xml:space="preserve"><value>Capturer</value></data>
+  <data name="Capture.Region.FullScreen" xml:space="preserve"><value>Plein écran</value></data>
+  <data name="Capture.Region.CurrentScreen" xml:space="preserve"><value>Écran</value></data>
+  <data name="Capture.Region.Screen" xml:space="preserve"><value>Écran</value></data>
+  <data name="Capture.Region.FullScreenTooltip" xml:space="preserve"><value>Capturer tout l’écran</value></data>
+  <data name="Capture.Region.CurrentScreenTooltip" xml:space="preserve"><value>Capturer l’écran actuel</value></data>
+  <data name="Capture.Region.ScreenTooltip" xml:space="preserve"><value>Capturer l’écran {0}</value></data>
+  <data name="Capture.Region.SendToEditor" xml:space="preserve"><value>Envoyer à l’éditeur</value></data>
+  <data name="Capture.Region.Actions" xml:space="preserve"><value>Actions de capture</value></data>
+  <data name="Capture.Region.Drawing" xml:space="preserve"><value>Dessin</value></data>
+  <data name="Capture.Region.Freehand" xml:space="preserve"><value>Main levée</value></data>
+  <data name="Capture.Region.Line" xml:space="preserve"><value>Ligne</value></data>
+  <data name="Capture.Region.Arrow" xml:space="preserve"><value>Flèche</value></data>
+  <data name="Capture.Region.Rectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="Capture.Region.Circle" xml:space="preserve"><value>Cercle</value></data>
+  <data name="Capture.Region.Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Capture.Region.Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Tray.CaptureFullScreen" xml:space="preserve"><value>Capturer tout l’écran</value></data>
+  <data name="Tray.Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Tray.About" xml:space="preserve"><value>À propos</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>Quitter</value></data>
+  <data name="Tray.IconText" xml:space="preserve"><value>Aprint - Capture d’écran</value></data>
+  <data name="Tray.SessionIconText" xml:space="preserve"><value>Aprint - Session active</value></data>
+  <data name="Tray.StartSession" xml:space="preserve"><value>Démarrer une session pour un document</value></data>
+  <data name="Tray.EndSession" xml:space="preserve"><value>Terminer une session pour un document</value></data>
+  <data name="Tray.SessionStarted" xml:space="preserve"><value>Session démarrée</value></data>
+  <data name="Tray.SessionReady" xml:space="preserve"><value>Les captures principales seront envoyées au document.</value></data>
+  <data name="Tray.SessionStartError" xml:space="preserve"><value>Impossible de démarrer la session</value></data>
+  <data name="Tray.SessionTemplateMissing" xml:space="preserve"><value>Choisissez un modèle .docx valide dans les paramètres.</value></data>
+  <data name="Tray.SessionUseBlankTemplatePrompt" xml:space="preserve"><value>Aucun modèle Word valide n’a été trouvé. Voulez-vous démarrer la session avec un document Word vierge ?</value></data>
+  <data name="Tray.SessionEnded" xml:space="preserve"><value>Session terminée</value></data>
+  <data name="Tray.SessionEmpty" xml:space="preserve"><value>Aucune image n’a été ajoutée ; aucun document n’a été créé.</value></data>
+  <data name="Tray.DocumentSaved" xml:space="preserve"><value>Document enregistré</value></data>
+  <data name="Tray.SessionEndError" xml:space="preserve"><value>Impossible de terminer la session</value></data>
+  <data name="Tray.SessionNotActive" xml:space="preserve"><value>Aucune session de document n’est active.</value></data>
+  <data name="Tray.DocumentOperationInProgress" xml:space="preserve"><value>Attendez la fin de l’opération sur le document.</value></data>
+  <data name="Tray.ImageAddedToDocument" xml:space="preserve"><value>Image envoyée au document</value></data>
+  <data name="Tray.DocumentImageCount" xml:space="preserve"><value>Images : {0}</value></data>
+  <data name="Tray.HotkeyRegisterError" xml:space="preserve"><value>Impossible d’enregistrer le raccourci global. Il est peut-être déjà utilisé par une autre application.</value></data>
+  <data name="Tray.ScreenshotCaptured" xml:space="preserve"><value>Capture d’écran effectuée</value></data>
+  <data name="Tray.EditorOpened" xml:space="preserve"><value>L’éditeur a été ouvert pour terminer la capture d’écran.</value></data>
+  <data name="Tray.ClipboardOnly" xml:space="preserve"><value>Copié dans le presse-papiers.</value></data>
+  <data name="Tray.SavedTo" xml:space="preserve"><value>Enregistré dans : {0}</value></data>
+  <data name="Tray.BothSavedAndClipboard" xml:space="preserve"><value>Copié dans le presse-papiers et enregistré dans : {0}</value></data>
+  <data name="Tray.CapturedFallback" xml:space="preserve"><value>Capture d’écran effectuée.</value></data>
+  <data name="Tray.CaptureError" xml:space="preserve"><value>Erreur lors de la capture d’écran</value></data>
+  <data name="Tray.ScreenshotSaved" xml:space="preserve"><value>Capture d’écran enregistrée</value></data>
+  <data name="Tray.ScreenshotCopied" xml:space="preserve"><value>Capture d’écran copiée</value></data>
+  <data name="Tray.OpenError" xml:space="preserve"><value>Erreur lors de l’ouverture</value></data>
+  <data name="Tray.AboutText" xml:space="preserve"><value>Un outil de capture d’écran puissant et hautement configurable, conçu pour les environnements d’entreprise et privilégiant la confidentialité et la sécurité des données. Il ne collecte ni ne transmet les captures d’écran.</value></data>
+  <data name="Tray.AboutAuthor" xml:space="preserve"><value>Créé par Adriano Ramos da Silva</value></data>
+  <data name="Tray.AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Tray.AboutLinkedIn" xml:space="preserve"><value>linkedin.com/in/adrianorsilva</value></data>
+  <data name="Tray.AboutLinkedInToolTip" xml:space="preserve"><value>Si je vous ai un peu facilité la vie, dites-moi bonjour.</value></data>
+  <data name="Tray.AboutClose" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Tray.AboutTitle" xml:space="preserve"><value>À propos</value></data>
+  <data name="Settings.FormTitle" xml:space="preserve"><value>Aprint - Paramètres</value></data>
+  <data name="Settings.HotkeyGroup" xml:space="preserve"><value>Raccourci clavier</value></data>
+  <data name="Settings.CaptureHotkeyLabel" xml:space="preserve"><value>Raccourci pour capturer une image</value></data>
+  <data name="Settings.StartSessionHotkeyLabel" xml:space="preserve"><value>Raccourci pour démarrer une session de capture pour un document :</value></data>
+  <data name="Settings.EndSessionHotkeyLabel" xml:space="preserve"><value>Raccourci pour terminer une session de capture pour un document :</value></data>
+  <data name="Settings.SessionGroup" xml:space="preserve"><value>Session</value></data>
+  <data name="Settings.DocumentTemplateLabel" xml:space="preserve"><value>Modèle de document (.docx) :</value></data>
+  <data name="Settings.DocumentOutputFolderLabel" xml:space="preserve"><value>Enregistrer les documents dans le dossier :</value></data>
+  <data name="Settings.DocumentTemplateFilter" xml:space="preserve"><value>Documents Word (*.docx)|*.docx</value></data>
+  <data name="Settings.CloseEditorAfterDocumentSend" xml:space="preserve"><value>Fermer l’éditeur après l’envoi de l’image au document</value></data>
+  <data name="Settings.CloseAllEditorsOnSessionEnd" xml:space="preserve"><value>Fermer tous les éditeurs à la fin de la session</value></data>
+  <data name="Settings.SaveDocumentWithoutPrompt" xml:space="preserve"><value>Enregistrer le document sans confirmation</value></data>
+  <data name="Settings.DuplicateHotkeys" xml:space="preserve"><value>Les raccourcis de capture, de démarrage et de fin doivent être différents.</value></data>
+  <data name="Settings.InvalidDocumentTemplate" xml:space="preserve"><value>Sélectionnez un fichier .docx existant à utiliser comme modèle.</value></data>
+  <data name="Capture.Region.SendToDocument" xml:space="preserve"><value>Envoyer au document</value></data>
+  <data name="Editor.SendToDocument" xml:space="preserve"><value>Envoyer au document</value></data>
+  <data name="Settings.ForcePrintScreen" xml:space="preserve"><value>Utiliser la touche Impr. écran pour capturer</value></data>
+  <data name="Settings.CaptureModeGroup" xml:space="preserve"><value>Mode de capture</value></data>
+  <data name="Settings.CaptureGroup" xml:space="preserve"><value>Capture</value></data>
+  <data name="Settings.CaptureModeLabel" xml:space="preserve"><value>Mode de capture :</value></data>
+  <data name="Settings.CaptureAllScreens" xml:space="preserve"><value>Par défaut (plein écran)</value></data>
+  <data name="Settings.CaptureCursorScreen" xml:space="preserve"><value>Écran où se trouve le curseur</value></data>
+  <data name="Settings.CaptureSelectArea" xml:space="preserve"><value>Sélectionner une zone</value></data>
+  <data name="Settings.ActionGroup" xml:space="preserve"><value>Après la capture d’écran :</value></data>
+  <data name="Settings.SavePathLabel" xml:space="preserve"><value>Enregistrer les fichiers dans le dossier :</value></data>
+  <data name="Settings.DefaultScreenshotFormat" xml:space="preserve"><value>Format d’image par défaut :</value></data>
+  <data name="Settings.ScreenshotFormatPng" xml:space="preserve"><value>Image PNG</value></data>
+  <data name="Settings.ScreenshotFormatJpeg" xml:space="preserve"><value>Image JPEG</value></data>
+  <data name="Settings.ScreenshotFormatBmp" xml:space="preserve"><value>Image BMP</value></data>
+  <data name="Settings.Browse" xml:space="preserve"><value>&amp;Parcourir...</value></data>
+  <data name="Settings.SaveToDiskOnly" xml:space="preserve"><value>Enregistrer sur le disque</value></data>
+  <data name="Settings.ClipboardOnly" xml:space="preserve"><value>Copier dans le presse-papiers</value></data>
+  <data name="Settings.NotificationClickGroup" xml:space="preserve"><value>Lors d’un clic sur la notification</value></data>
+  <data name="Settings.ClickNone" xml:space="preserve"><value>Aucune action</value></data>
+  <data name="Settings.ClickOpenFolder" xml:space="preserve"><value>Ouvrir le dossier</value></data>
+  <data name="Settings.ClickOpenFile" xml:space="preserve"><value>Ouvrir le fichier</value></data>
+  <data name="Settings.ClickOpenEditor" xml:space="preserve"><value>Ouvrir l’éditeur</value></data>
+  <data name="Settings.GeneralGroup" xml:space="preserve"><value>Général</value></data>
+  <data name="Settings.EditorGroup" xml:space="preserve"><value>Éditeur</value></data>
+  <data name="Settings.NotificationClickLabel" xml:space="preserve"><value>Lors d’un clic sur la notification :</value></data>
+  <data name="Settings.OpenEditorAfterCapture" xml:space="preserve"><value>Ouvrir l’éditeur après la capture</value></data>
+  <data name="Settings.OutsideCaptureClickActionLabel" xml:space="preserve"><value>Lors d’un clic en dehors de la zone de capture :</value></data>
+  <data name="Settings.OutsideClickSelectNewArea" xml:space="preserve"><value>Sélectionner une nouvelle zone</value></data>
+  <data name="Settings.OutsideClickExit" xml:space="preserve"><value>Quitter le mode de sélection</value></data>
+  <data name="Settings.OutsideClickNone" xml:space="preserve"><value>Aucune action</value></data>
+  <data name="Settings.ShowToolLabels" xml:space="preserve"><value>Afficher les libellés sur les boutons</value></data>
+  <data name="Settings.SaveEditorImageWithoutPrompt" xml:space="preserve"><value>Enregistrer sans confirmation</value></data>
+  <data name="Settings.CloseEditorOnCopyOrSave" xml:space="preserve"><value>Fermer l’éditeur lors de la copie ou de l’enregistrement de l’image</value></data>
+  <data name="Settings.AutoCloseEditorWhenInactive" xml:space="preserve"><value>Fermer automatiquement en cas d’inactivité</value></data>
+  <data name="Settings.Inactivity30Seconds" xml:space="preserve"><value>30 secondes</value></data>
+  <data name="Settings.Inactivity1Minute" xml:space="preserve"><value>1 minute</value></data>
+  <data name="Settings.Inactivity3Minutes" xml:space="preserve"><value>3 minutes</value></data>
+  <data name="Settings.Inactivity5Minutes" xml:space="preserve"><value>5 minutes</value></data>
+  <data name="Settings.ShowNotification" xml:space="preserve"><value>Afficher une notification après la capture d’écran</value></data>
+  <data name="Settings.PlaySound" xml:space="preserve"><value>Jouer le son de notification Windows après la capture</value></data>
+  <data name="Settings.StartWithWindows" xml:space="preserve"><value>Démarrer automatiquement avec Windows</value></data>
+  <data name="Settings.StartupError" xml:space="preserve"><value>Impossible de lire ou de modifier le démarrage de Windows : {0}</value></data>
+  <data name="Settings.StartupBlocked" xml:space="preserve"><value>Windows a bloqué la modification du démarrage. Vérifiez les paramètres des applications de démarrage ou la stratégie de votre administrateur.</value></data>
+  <data name="Settings.LanguageLabel" xml:space="preserve"><value>Langue :</value></data>
+  <data name="Settings.LanguageSystem" xml:space="preserve"><value>Utiliser la langue du système</value></data>
+  <data name="Settings.LanguagePortugueseBrazil" xml:space="preserve"><value>Portugais (Brésil)</value></data>
+  <data name="Settings.LanguageEnglishUs" xml:space="preserve"><value>Anglais (États-Unis)</value></data>
+  <data name="Settings.LanguageSpanish" xml:space="preserve"><value>Espagnol</value></data>
+  <data name="Settings.LanguageJapanese" xml:space="preserve"><value>Japonais</value></data>
+  <data name="Settings.LanguageGerman" xml:space="preserve"><value>Allemand</value></data>
+  <data name="Settings.LanguageFrench" xml:space="preserve"><value>Français</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>&amp;Enregistrer</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>&amp;Annuler</value></data>
+  <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>Sélectionnez le dossier où les captures d’écran seront enregistrées</value></data>
+  <data name="Settings.InvalidFolder" xml:space="preserve"><value>Indiquez un dossier d’enregistrement valide.</value></data>
+  <data name="Settings.WarningTitle" xml:space="preserve"><value>Aprint</value></data>
+  <data name="Settings.SelectModifier" xml:space="preserve"><value>Sélectionnez au moins une touche de modification (Ctrl, Maj, Alt ou Win) pour le raccourci.</value></data>
+  <data name="Editor.FormTitle" xml:space="preserve"><value>Aprint - Éditeur</value></data>
+  <data name="Editor.LineColor" xml:space="preserve"><value>Couleur de ligne</value></data>
+  <data name="Editor.LineWidth" xml:space="preserve"><value>Épaisseur du trait</value></data>
+  <data name="Editor.TextColor" xml:space="preserve"><value>Couleur du texte</value></data>
+  <data name="Editor.FillColor" xml:space="preserve"><value>Couleur de remplissage</value></data>
+  <data name="Editor.NoFill" xml:space="preserve"><value>Sans remplissage</value></data>
+  <data name="Editor.Freehand" xml:space="preserve"><value>Main levée</value></data>
+  <data name="Editor.Line" xml:space="preserve"><value>Ligne</value></data>
+  <data name="Editor.Arrow" xml:space="preserve"><value>Flèche</value></data>
+  <data name="Editor.Rectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="Editor.Circle" xml:space="preserve"><value>Cercle</value></data>
+  <data name="Editor.Counter" xml:space="preserve"><value>Compteur</value></data>
+  <data name="Editor.CounterOptions" xml:space="preserve"><value>Options du compteur</value></data>
+  <data name="Editor.CounterSize" xml:space="preserve"><value>Taille du compteur</value></data>
+  <data name="Editor.CounterTextColor" xml:space="preserve"><value>Couleur du texte du compteur</value></data>
+  <data name="Editor.CounterCircleColor" xml:space="preserve"><value>Couleur du cercle</value></data>
+  <data name="Editor.Mask" xml:space="preserve"><value>Masque</value></data>
+  <data name="Editor.MaskOptions" xml:space="preserve"><value>Options du masque</value></data>
+  <data name="Editor.MaskColor" xml:space="preserve"><value>Couleur du masque</value></data>
+  <data name="Editor.Highlight" xml:space="preserve"><value>Surlignage</value></data>
+  <data name="Editor.HighlightSize" xml:space="preserve"><value>Épaisseur du surlignage</value></data>
+  <data name="Editor.HighlightColor" xml:space="preserve"><value>Couleur du surlignage</value></data>
+  <data name="Editor.Customize" xml:space="preserve"><value>Personnaliser...</value></data>
+  <data name="Editor.Font" xml:space="preserve"><value>Choisir la police...</value></data>
+  <data name="Editor.FontSize" xml:space="preserve"><value>Taille de la police</value></data>
+  <data name="Editor.Text" xml:space="preserve"><value>Texte</value></data>
+  <data name="Editor.Crop" xml:space="preserve"><value>Rogner</value></data>
+  <data name="Editor.ConfirmCrop" xml:space="preserve"><value>Confirmer</value></data>
+  <data name="Editor.CancelCrop" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Editor.ConfirmCropToolTip" xml:space="preserve"><value>Confirmer (Entrée)</value></data>
+  <data name="Editor.CancelCropToolTip" xml:space="preserve"><value>Annuler (Échap)</value></data>
+  <data name="Editor.TextFormatting" xml:space="preserve"><value>Mise en forme du texte</value></data>
+  <data name="Editor.TextBold" xml:space="preserve"><value>Gras</value></data>
+  <data name="Editor.TextItalic" xml:space="preserve"><value>Italique</value></data>
+  <data name="Editor.TextUnderline" xml:space="preserve"><value>Souligné</value></data>
+  <data name="Editor.TextStrikeout" xml:space="preserve"><value>Barré</value></data>
+  <data name="Editor.Filled" xml:space="preserve"><value>Recouvrir</value></data>
+  <data name="Editor.Pixelated" xml:space="preserve"><value>Pixéliser</value></data>
+  <data name="Editor.PixelatedSize" xml:space="preserve"><value>Taille des pixels</value></data>
+  <data name="Editor.Undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Editor.Redo" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="Editor.Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Editor.NewCapture" xml:space="preserve"><value>Nouvelle capture</value></data>
+  <data name="Editor.SaveAs" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Editor.DrawSection" xml:space="preserve"><value>Dessiner :</value></data>
+  <data name="Editor.MaskSection" xml:space="preserve"><value>Masque :</value></data>
+  <data name="Editor.SaveFilter" xml:space="preserve"><value>Image PNG|*.png|Image JPEG|*.jpg|Image bitmap|*.bmp</value></data>
+  <data name="Editor.AutomaticMask" xml:space="preserve"><value>Masquage automatique</value></data>
+  <data name="Editor.AutomaticMaskScanning" xml:space="preserve"><value>Détection du texte à masquer...</value></data>
+  <data name="Editor.AutomaticMaskReviewHint" xml:space="preserve"><value>Maintenez Espace pour révéler le texte et cliquez sur les lignes à garder visibles. Faites glisser pour ajouter des zones, puis appuyez sur Entrée pour appliquer.</value></data>
+  <data name="Editor.AutomaticMaskRevealActive" xml:space="preserve"><value>Espace maintenue : cliquez sur le texte à garder visible, puis relâchez pour vérifier.</value></data>
+  <data name="Editor.AutomaticMaskNoRegions" xml:space="preserve"><value>Aucun texte détecté. Vérifiez l’image avant de la partager.</value></data>
+  <data name="Editor.AutomaticMaskUnavailable" xml:space="preserve"><value>L’OCR n’est pas disponible. Aucun masque de texte n’a été appliqué.</value></data>
+  <data name="Editor.ApplyAutomaticMask" xml:space="preserve"><value>Appliquer les masques</value></data>
+  <data name="Editor.CancelAutomaticMask" xml:space="preserve"><value>Annuler les masques</value></data>
+  <data name="Editor.ApplyAutomaticMaskToolTip" xml:space="preserve"><value>Appliquer les masques (Entrée)</value></data>
+  <data name="Editor.CancelAutomaticMaskToolTip" xml:space="preserve"><value>Annuler les masques (Échap)</value></data>
+  <data name="Editor.AutomaticMaskApplied" xml:space="preserve"><value>Masques appliqués à l’image.</value></data>
+  <data name="Editor.AutomaticMaskNoSelection" xml:space="preserve"><value>Aucune zone à masquer n’a été sélectionnée.</value></data>
+  <data name="Settings.RememberLastTool" xml:space="preserve"><value>Mémoriser le dernier outil utilisé dans l’éditeur</value></data>
+  <data name="Settings.DefaultEditorTool" xml:space="preserve"><value>Outil par défaut de l’éditeur :</value></data>
+  <data name="Settings.EditorStartDefault" xml:space="preserve"><value>Fenêtre par défaut</value></data>
+  <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>Fenêtre agrandie</value></data>
+  <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>Fenêtre réduite</value></data>
+  <data name="Settings.CopyAndSave" xml:space="preserve"><value>Copier et enregistrer sur le disque</value></data>
+</root>

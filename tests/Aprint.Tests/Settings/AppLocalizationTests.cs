@@ -67,6 +67,19 @@ public sealed class AppLocalizationTests
     }
 
     [Theory]
+    [InlineData("fr")]
+    [InlineData("fr-FR")]
+    [InlineData("fr-CA")]
+    public void SystemFrenchCultureSelectsFrench(string systemCultureName)
+    {
+        var culture = AppLocalization.ResolveCulture(
+            AppLocalization.SystemLanguageCode,
+            CultureInfo.GetCultureInfo(systemCultureName));
+
+        Assert.Equal(AppLocalization.FrenchCode, culture.Name);
+    }
+
+    [Theory]
     [InlineData("pt-BR", "Japonês")]
     [InlineData("en-US", "Japanese")]
     [InlineData("es", "Japonés")]
@@ -131,6 +144,27 @@ public sealed class AppLocalizationTests
     }
 
     [Fact]
+    public void FrenchResourcesCoverAllDefaultKeysAndPlaceholders()
+    {
+        var resources = new ResourceManager("Aprint.Resources.Localization", typeof(AppLocalization).Assembly);
+        var defaults = resources.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var french = resources.GetResourceSet(CultureInfo.GetCultureInfo("fr"), true, false)!;
+        var defaultKeys = defaults.Cast<DictionaryEntry>().Select(entry => (string)entry.Key).Order().ToArray();
+        var frenchKeys = french.Cast<DictionaryEntry>().Select(entry => (string)entry.Key).Order().ToArray();
+
+        Assert.Equal(defaultKeys, frenchKeys);
+        Assert.All(frenchKeys, key => Assert.False(string.IsNullOrWhiteSpace(french.GetString(key))));
+        foreach (var key in defaultKeys)
+        {
+            var defaultPlaceholders = Regex.Matches(defaults.GetString(key)!, @"\{\d+(?:[^}]*)\}")
+                .Select(match => match.Value).Order().ToArray();
+            var frenchPlaceholders = Regex.Matches(french.GetString(key)!, @"\{\d+(?:[^}]*)\}")
+                .Select(match => match.Value).Order().ToArray();
+            Assert.Equal(defaultPlaceholders, frenchPlaceholders);
+        }
+    }
+
+    [Fact]
     public void JapaneseCultureLoadsAndFormatsJapaneseResources()
     {
         var previousCulture = CultureInfo.CurrentUICulture;
@@ -162,6 +196,27 @@ public sealed class AppLocalizationTests
             Assert.Contains(
                 AppLocalization.GetLanguageOptions(),
                 option => option.Code == AppLocalization.GermanCode && option.DisplayName == "Deutsch");
+        }
+        finally
+        {
+            AppLocalization.ApplyCulture(previousCulture.Name);
+        }
+    }
+
+    [Fact]
+    public void FrenchCultureLoadsAndFormatsFrenchResources()
+    {
+        var previousCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            AppLocalization.ApplyCulture("FR");
+
+            Assert.Equal(AppLocalization.FrenchCode, CultureInfo.CurrentUICulture.Name);
+            Assert.Equal("Capturer maintenant", AppLocalization.Translate("Tray.CaptureNow"));
+            Assert.Equal("Capturer l’écran 2", AppLocalization.Format("Capture.Region.ScreenTooltip", 2));
+            Assert.Contains(
+                AppLocalization.GetLanguageOptions(),
+                option => option.Code == AppLocalization.FrenchCode && option.DisplayName == "Français");
         }
         finally
         {
