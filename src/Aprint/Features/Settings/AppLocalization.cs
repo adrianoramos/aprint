@@ -9,10 +9,12 @@ public static class AppLocalization
     public const string PortugueseBrazilCode = "pt-BR";
     public const string EnglishUsCode = "en-US";
     public const string SpanishCode = "es";
+    public const string JapaneseCode = "ja";
 
     private static readonly CultureInfo PortugueseBrazil = CultureInfo.GetCultureInfo(PortugueseBrazilCode);
     private static readonly CultureInfo EnglishUs = CultureInfo.GetCultureInfo(EnglishUsCode);
     private static readonly CultureInfo Spanish = CultureInfo.GetCultureInfo(SpanishCode);
+    private static readonly CultureInfo Japanese = CultureInfo.GetCultureInfo(JapaneseCode);
     private static readonly ResourceManager ResourceManager = new("Aprint.Resources.Localization", typeof(AppLocalization).Assembly);
     private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 
@@ -46,6 +48,11 @@ public static class AppLocalization
             return Spanish;
         }
 
+        if (string.Equals(languageCode, JapaneseCode, StringComparison.OrdinalIgnoreCase))
+        {
+            return Japanese;
+        }
+
         return ResolveSystemCulture(systemCulture);
     }
 
@@ -61,6 +68,7 @@ public static class AppLocalization
         (PortugueseBrazilCode, Translate("Settings.LanguagePortugueseBrazil")),
         (EnglishUsCode, Translate("Settings.LanguageEnglishUs")),
         (SpanishCode, Translate("Settings.LanguageSpanish")),
+        (JapaneseCode, Translate("Settings.LanguageJapanese")),
     ];
 
     private static CultureInfo ResolveSystemCulture(CultureInfo systemCulture)
@@ -73,6 +81,11 @@ public static class AppLocalization
         if (systemCulture.TwoLetterISOLanguageName.Equals("es", StringComparison.OrdinalIgnoreCase))
         {
             return Spanish;
+        }
+
+        if (systemCulture.TwoLetterISOLanguageName.Equals("ja", StringComparison.OrdinalIgnoreCase))
+        {
+            return Japanese;
         }
 
         if (systemCulture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase))

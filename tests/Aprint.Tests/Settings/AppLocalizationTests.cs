@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Collections;
+using System.Resources;
+using System.Text.RegularExpressions;
 using Aprint.Features.Settings;
 
 namespace Aprint.Tests.Settings;
@@ -31,6 +34,79 @@ public sealed class AppLocalizationTests
             Assert.Contains(
                 AppLocalization.GetLanguageOptions(),
                 option => option.Code == AppLocalization.SpanishCode && option.DisplayName == "Español");
+        }
+        finally
+        {
+            AppLocalization.ApplyCulture(previousCulture.Name);
+        }
+    }
+
+    [Theory]
+    [InlineData("ja")]
+    [InlineData("ja-JP")]
+    public void SystemJapaneseCultureSelectsJapanese(string systemCultureName)
+    {
+        var culture = AppLocalization.ResolveCulture(
+            AppLocalization.SystemLanguageCode,
+            CultureInfo.GetCultureInfo(systemCultureName));
+
+        Assert.Equal(AppLocalization.JapaneseCode, culture.Name);
+    }
+
+    [Theory]
+    [InlineData("pt-BR", "Japonês")]
+    [InlineData("en-US", "Japanese")]
+    [InlineData("es", "Japonés")]
+    [InlineData("ja", "日本語")]
+    public void JapaneseLanguageOptionIsLocalized(string language, string expectedName)
+    {
+        var previousCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            AppLocalization.ApplyCulture(language);
+
+            Assert.Contains(
+                AppLocalization.GetLanguageOptions(),
+                option => option.Code == AppLocalization.JapaneseCode && option.DisplayName == expectedName);
+        }
+        finally
+        {
+            AppLocalization.ApplyCulture(previousCulture.Name);
+        }
+    }
+
+    [Fact]
+    public void JapaneseResourcesCoverAllDefaultKeys()
+    {
+        var resources = new ResourceManager("Aprint.Resources.Localization", typeof(AppLocalization).Assembly);
+        var defaults = resources.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var japanese = resources.GetResourceSet(CultureInfo.GetCultureInfo("ja"), true, false)!;
+        var defaultKeys = defaults.Cast<DictionaryEntry>().Select(entry => (string)entry.Key).Order().ToArray();
+        var japaneseKeys = japanese.Cast<DictionaryEntry>().Select(entry => (string)entry.Key).Order().ToArray();
+
+        Assert.Equal(defaultKeys, japaneseKeys);
+        Assert.All(japaneseKeys, key => Assert.False(string.IsNullOrWhiteSpace(japanese.GetString(key))));
+        foreach (var key in defaultKeys)
+        {
+            var defaultPlaceholders = Regex.Matches(defaults.GetString(key)!, @"\{\d+(?:[^}]*)\}")
+                .Select(match => match.Value).Order().ToArray();
+            var japanesePlaceholders = Regex.Matches(japanese.GetString(key)!, @"\{\d+(?:[^}]*)\}")
+                .Select(match => match.Value).Order().ToArray();
+            Assert.Equal(defaultPlaceholders, japanesePlaceholders);
+        }
+    }
+
+    [Fact]
+    public void JapaneseCultureLoadsAndFormatsJapaneseResources()
+    {
+        var previousCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            AppLocalization.ApplyCulture("JA");
+
+            Assert.Equal(AppLocalization.JapaneseCode, CultureInfo.CurrentUICulture.Name);
+            Assert.Equal("今すぐキャプチャ", AppLocalization.Translate("Tray.CaptureNow"));
+            Assert.Equal("画面 2 をキャプチャ", AppLocalization.Format("Capture.Region.ScreenTooltip", 2));
         }
         finally
         {

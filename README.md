@@ -106,7 +106,7 @@ Open **Settings** from the tray menu. Options include:
 - **Editor:** automatic opening, initial window state, default or last-used tool, tool labels, saving without a dialog, closing after copying/saving, and closing after inactivity (30 seconds, 1, 3, or 5 minutes).
 - **General:** notifications and click behavior (do nothing, open the folder, open the file, or open the capture in the editor), capture sound, language, and startup with Windows.
 
-The language can follow Windows or be set to Brazilian Portuguese, U.S. English, or Spanish. Changes in the Settings window are applied when you save.
+The language can follow Windows or be set to Brazilian Portuguese, U.S. English, Spanish, or Japanese. Changes in the Settings window are applied when you save.
 
 ## What Makes Aprint Useful
 

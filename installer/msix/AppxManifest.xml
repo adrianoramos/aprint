@@ -21,6 +21,7 @@
     <Resource Language="en-US" />
     <Resource Language="pt-BR" />
     <Resource Language="es" />
+    <Resource Language="ja" />
   </Resources>
   <Applications>
     <Application Id="Aprint" Executable="Aprint.exe" EntryPoint="Windows.FullTrustApplication">
