@@ -151,6 +151,7 @@
   <data name="Settings.LanguageJapanese" xml:space="preserve"><value>Japonais</value></data>
   <data name="Settings.LanguageGerman" xml:space="preserve"><value>Allemand</value></data>
   <data name="Settings.LanguageFrench" xml:space="preserve"><value>Français</value></data>
+  <data name="Settings.LanguageChineseSimplified" xml:space="preserve"><value>Chinois (simplifié)</value></data>
   <data name="Settings.Save" xml:space="preserve"><value>&amp;Enregistrer</value></data>
   <data name="Settings.Cancel" xml:space="preserve"><value>&amp;Annuler</value></data>
   <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>Sélectionnez le dossier où les captures d’écran seront enregistrées</value></data>

@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="App.Name" xml:space="preserve"><value>Aprint</value></data>
+  <data name="App.AlreadyRunning" xml:space="preserve"><value>Aprint 已在系统托盘中运行。</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>Aprint 入门指南</value></data>
+  <data name="Welcome.Heading" xml:space="preserve"><value>欢迎使用 Aprint</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>捕获、标注和分享图像，而不中断您的工作。</value></data>
+  <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>您可以执行的操作</value></data>
+  <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- 捕获整个屏幕或选择一个区域，也支持多个显示器。</value></data>
+  <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- 高亮、绘图、添加文本，并使用遮罩或本地 OCR 建议隐藏信息。</value></data>
+  <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- 复制或保存图像，在编辑器中打开图像，或将多张截图整理到 Word 文档中。</value></data>
+  <data name="Welcome.TrayHeading" xml:space="preserve"><value>在哪里找到 Aprint</value></data>
+  <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint 位于 Windows 时钟旁的系统托盘中。右键单击图标可打开菜单，双击图标可开始截图。即使没有打开窗口，应用也会保持可用。</value></data>
+  <data name="Welcome.ShortcutsHeading" xml:space="preserve"><value>主要快捷键</value></data>
+  <data name="Welcome.ShortcutCapture" xml:space="preserve"><value>开始截图</value></data>
+  <data name="Welcome.ShortcutComplete" xml:space="preserve"><value>完成截图</value></data>
+  <data name="Welcome.ShortcutEditor" xml:space="preserve"><value>发送到编辑器</value></data>
+  <data name="Welcome.ShortcutCopy" xml:space="preserve"><value>复制图像</value></data>
+  <data name="Welcome.ShortcutSave" xml:space="preserve"><value>保存图像</value></data>
+  <data name="Welcome.ShortcutCancel" xml:space="preserve"><value>取消截图</value></data>
+  <data name="Welcome.ShortcutNewCapture" xml:space="preserve"><value>在编辑器中新建截图</value></data>
+  <data name="Welcome.ShortcutStartSession" xml:space="preserve"><value>开始文档会话</value></data>
+  <data name="Welcome.ShortcutEndSession" xml:space="preserve"><value>结束文档会话</value></data>
+  <data name="Welcome.Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Welcome.Ok" xml:space="preserve"><value>确定</value></data>
+  <data name="Tray.CaptureNow" xml:space="preserve"><value>立即截图</value></data>
+  <data name="Tray.SelectArea" xml:space="preserve"><value>选择区域</value></data>
+  <data name="Capture.Region.Capture" xml:space="preserve"><value>截图</value></data>
+  <data name="Capture.Region.FullScreen" xml:space="preserve"><value>全屏</value></data>
+  <data name="Capture.Region.CurrentScreen" xml:space="preserve"><value>屏幕</value></data>
+  <data name="Capture.Region.Screen" xml:space="preserve"><value>屏幕</value></data>
+  <data name="Capture.Region.FullScreenTooltip" xml:space="preserve"><value>截取整个屏幕</value></data>
+  <data name="Capture.Region.CurrentScreenTooltip" xml:space="preserve"><value>截取当前屏幕</value></data>
+  <data name="Capture.Region.ScreenTooltip" xml:space="preserve"><value>截取屏幕 {0}</value></data>
+  <data name="Capture.Region.SendToEditor" xml:space="preserve"><value>发送到编辑器</value></data>
+  <data name="Capture.Region.Actions" xml:space="preserve"><value>截图操作</value></data>
+  <data name="Capture.Region.Drawing" xml:space="preserve"><value>绘图</value></data>
+  <data name="Capture.Region.Freehand" xml:space="preserve"><value>手绘</value></data>
+  <data name="Capture.Region.Line" xml:space="preserve"><value>直线</value></data>
+  <data name="Capture.Region.Arrow" xml:space="preserve"><value>箭头</value></data>
+  <data name="Capture.Region.Rectangle" xml:space="preserve"><value>矩形</value></data>
+  <data name="Capture.Region.Circle" xml:space="preserve"><value>圆形</value></data>
+  <data name="Capture.Region.Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Capture.Region.Copy" xml:space="preserve"><value>复制</value></data>
+  <data name="Tray.CaptureFullScreen" xml:space="preserve"><value>截取整个屏幕</value></data>
+  <data name="Tray.Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Tray.About" xml:space="preserve"><value>关于</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>退出</value></data>
+  <data name="Tray.IconText" xml:space="preserve"><value>Aprint - 屏幕截图</value></data>
+  <data name="Tray.SessionIconText" xml:space="preserve"><value>Aprint - 会话进行中</value></data>
+  <data name="Tray.StartSession" xml:space="preserve"><value>为文档开始会话</value></data>
+  <data name="Tray.EndSession" xml:space="preserve"><value>结束文档会话</value></data>
+  <data name="Tray.SessionStarted" xml:space="preserve"><value>会话已开始</value></data>
+  <data name="Tray.SessionReady" xml:space="preserve"><value>主要截图将发送到文档。</value></data>
+  <data name="Tray.SessionStartError" xml:space="preserve"><value>无法开始会话</value></data>
+  <data name="Tray.SessionTemplateMissing" xml:space="preserve"><value>请在设置中选择有效的 .docx 模板。</value></data>
+  <data name="Tray.SessionUseBlankTemplatePrompt" xml:space="preserve"><value>未找到有效的 Word 模板。是否要使用空白 Word 文档开始会话？</value></data>
+  <data name="Tray.SessionEnded" xml:space="preserve"><value>会话已结束</value></data>
+  <data name="Tray.SessionEmpty" xml:space="preserve"><value>未添加图像，因此未创建文档。</value></data>
+  <data name="Tray.DocumentSaved" xml:space="preserve"><value>文档已保存</value></data>
+  <data name="Tray.SessionEndError" xml:space="preserve"><value>无法结束会话</value></data>
+  <data name="Tray.SessionNotActive" xml:space="preserve"><value>当前没有活动的文档会话。</value></data>
+  <data name="Tray.DocumentOperationInProgress" xml:space="preserve"><value>请等待文档操作完成。</value></data>
+  <data name="Tray.ImageAddedToDocument" xml:space="preserve"><value>图像已发送到文档</value></data>
+  <data name="Tray.DocumentImageCount" xml:space="preserve"><value>图像数：{0}</value></data>
+  <data name="Tray.HotkeyRegisterError" xml:space="preserve"><value>无法注册全局快捷键。该快捷键可能已被其他应用使用。</value></data>
+  <data name="Tray.ScreenshotCaptured" xml:space="preserve"><value>已完成屏幕截图</value></data>
+  <data name="Tray.EditorOpened" xml:space="preserve"><value>已打开编辑器以完成截图。</value></data>
+  <data name="Tray.ClipboardOnly" xml:space="preserve"><value>已复制到剪贴板。</value></data>
+  <data name="Tray.SavedTo" xml:space="preserve"><value>已保存到：{0}</value></data>
+  <data name="Tray.BothSavedAndClipboard" xml:space="preserve"><value>已复制到剪贴板并保存到：{0}</value></data>
+  <data name="Tray.CapturedFallback" xml:space="preserve"><value>已完成屏幕截图。</value></data>
+  <data name="Tray.CaptureError" xml:space="preserve"><value>屏幕截图出错</value></data>
+  <data name="Tray.ScreenshotSaved" xml:space="preserve"><value>屏幕截图已保存</value></data>
+  <data name="Tray.ScreenshotCopied" xml:space="preserve"><value>屏幕截图已复制</value></data>
+  <data name="Tray.OpenError" xml:space="preserve"><value>打开时出错</value></data>
+  <data name="Tray.AboutText" xml:space="preserve"><value>一款功能强大且高度可配置的屏幕截图工具，专为企业环境设计，注重隐私和数据安全，不会收集或传输屏幕截图。</value></data>
+  <data name="Tray.AboutAuthor" xml:space="preserve"><value>由 Adriano Ramos da Silva 创建</value></data>
+  <data name="Tray.AboutVersion" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="Tray.AboutLinkedIn" xml:space="preserve"><value>linkedin.com/in/adrianorsilva</value></data>
+  <data name="Tray.AboutLinkedInToolTip" xml:space="preserve"><value>如果这个工具为您带来了一点便利，欢迎打个招呼。</value></data>
+  <data name="Tray.AboutClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="Tray.AboutTitle" xml:space="preserve"><value>关于</value></data>
+  <data name="Settings.FormTitle" xml:space="preserve"><value>Aprint - 设置</value></data>
+  <data name="Settings.HotkeyGroup" xml:space="preserve"><value>快捷键</value></data>
+  <data name="Settings.CaptureHotkeyLabel" xml:space="preserve"><value>截图快捷键</value></data>
+  <data name="Settings.StartSessionHotkeyLabel" xml:space="preserve"><value>开始文档截图会话的快捷键：</value></data>
+  <data name="Settings.EndSessionHotkeyLabel" xml:space="preserve"><value>结束文档截图会话的快捷键：</value></data>
+  <data name="Settings.SessionGroup" xml:space="preserve"><value>会话</value></data>
+  <data name="Settings.DocumentTemplateLabel" xml:space="preserve"><value>文档模板 (.docx)：</value></data>
+  <data name="Settings.DocumentOutputFolderLabel" xml:space="preserve"><value>文档保存到文件夹：</value></data>
+  <data name="Settings.DocumentTemplateFilter" xml:space="preserve"><value>Word 文档 (*.docx)|*.docx</value></data>
+  <data name="Settings.CloseEditorAfterDocumentSend" xml:space="preserve"><value>图像发送到文档后关闭编辑器</value></data>
+  <data name="Settings.CloseAllEditorsOnSessionEnd" xml:space="preserve"><value>结束会话时关闭所有编辑器</value></data>
+  <data name="Settings.SaveDocumentWithoutPrompt" xml:space="preserve"><value>保存文档时不询问</value></data>
+  <data name="Settings.DuplicateHotkeys" xml:space="preserve"><value>截图、开始和结束快捷键必须各不相同。</value></data>
+  <data name="Settings.InvalidDocumentTemplate" xml:space="preserve"><value>请选择一个现有的 .docx 文件作为模板。</value></data>
+  <data name="Capture.Region.SendToDocument" xml:space="preserve"><value>发送到文档</value></data>
+  <data name="Editor.SendToDocument" xml:space="preserve"><value>发送到文档</value></data>
+  <data name="Settings.ForcePrintScreen" xml:space="preserve"><value>使用 Print Screen 键截图</value></data>
+  <data name="Settings.CaptureModeGroup" xml:space="preserve"><value>截图模式</value></data>
+  <data name="Settings.CaptureGroup" xml:space="preserve"><value>截图</value></data>
+  <data name="Settings.CaptureModeLabel" xml:space="preserve"><value>截图模式：</value></data>
+  <data name="Settings.CaptureAllScreens" xml:space="preserve"><value>默认（全屏）</value></data>
+  <data name="Settings.CaptureCursorScreen" xml:space="preserve"><value>光标所在的屏幕</value></data>
+  <data name="Settings.CaptureSelectArea" xml:space="preserve"><value>选择区域</value></data>
+  <data name="Settings.ActionGroup" xml:space="preserve"><value>截图后：</value></data>
+  <data name="Settings.SavePathLabel" xml:space="preserve"><value>文件保存到文件夹：</value></data>
+  <data name="Settings.DefaultScreenshotFormat" xml:space="preserve"><value>默认图像格式：</value></data>
+  <data name="Settings.ScreenshotFormatPng" xml:space="preserve"><value>PNG 图像</value></data>
+  <data name="Settings.ScreenshotFormatJpeg" xml:space="preserve"><value>JPEG 图像</value></data>
+  <data name="Settings.ScreenshotFormatBmp" xml:space="preserve"><value>BMP 图像</value></data>
+  <data name="Settings.Browse" xml:space="preserve"><value>浏览(&amp;B)...</value></data>
+  <data name="Settings.SaveToDiskOnly" xml:space="preserve"><value>保存到磁盘</value></data>
+  <data name="Settings.ClipboardOnly" xml:space="preserve"><value>复制到剪贴板</value></data>
+  <data name="Settings.NotificationClickGroup" xml:space="preserve"><value>单击通知气泡时</value></data>
+  <data name="Settings.ClickNone" xml:space="preserve"><value>不执行操作</value></data>
+  <data name="Settings.ClickOpenFolder" xml:space="preserve"><value>打开文件夹</value></data>
+  <data name="Settings.ClickOpenFile" xml:space="preserve"><value>打开文件</value></data>
+  <data name="Settings.ClickOpenEditor" xml:space="preserve"><value>打开编辑器</value></data>
+  <data name="Settings.GeneralGroup" xml:space="preserve"><value>常规</value></data>
+  <data name="Settings.EditorGroup" xml:space="preserve"><value>编辑器</value></data>
+  <data name="Settings.NotificationClickLabel" xml:space="preserve"><value>单击通知时：</value></data>
+  <data name="Settings.OpenEditorAfterCapture" xml:space="preserve"><value>截图后打开编辑器</value></data>
+  <data name="Settings.OutsideCaptureClickActionLabel" xml:space="preserve"><value>单击截图区域外部时：</value></data>
+  <data name="Settings.OutsideClickSelectNewArea" xml:space="preserve"><value>选择新区域</value></data>
+  <data name="Settings.OutsideClickExit" xml:space="preserve"><value>退出选择模式</value></data>
+  <data name="Settings.OutsideClickNone" xml:space="preserve"><value>不执行操作</value></data>
+  <data name="Settings.ShowToolLabels" xml:space="preserve"><value>在按钮上显示标签</value></data>
+  <data name="Settings.SaveEditorImageWithoutPrompt" xml:space="preserve"><value>保存时不询问</value></data>
+  <data name="Settings.CloseEditorOnCopyOrSave" xml:space="preserve"><value>复制或保存图像时关闭编辑器</value></data>
+  <data name="Settings.AutoCloseEditorWhenInactive" xml:space="preserve"><value>闲置时自动关闭</value></data>
+  <data name="Settings.Inactivity30Seconds" xml:space="preserve"><value>30 秒</value></data>
+  <data name="Settings.Inactivity1Minute" xml:space="preserve"><value>1 分钟</value></data>
+  <data name="Settings.Inactivity3Minutes" xml:space="preserve"><value>3 分钟</value></data>
+  <data name="Settings.Inactivity5Minutes" xml:space="preserve"><value>5 分钟</value></data>
+  <data name="Settings.ShowNotification" xml:space="preserve"><value>截图后显示通知</value></data>
+  <data name="Settings.PlaySound" xml:space="preserve"><value>截图后播放 Windows 通知声音</value></data>
+  <data name="Settings.StartWithWindows" xml:space="preserve"><value>随 Windows 自动启动</value></data>
+  <data name="Settings.StartupError" xml:space="preserve"><value>无法读取或更改 Windows 启动设置：{0}</value></data>
+  <data name="Settings.StartupBlocked" xml:space="preserve"><value>Windows 已阻止更改启动设置。请检查启动应用设置或管理员策略。</value></data>
+  <data name="Settings.LanguageLabel" xml:space="preserve"><value>语言：</value></data>
+  <data name="Settings.LanguageSystem" xml:space="preserve"><value>使用系统语言</value></data>
+  <data name="Settings.LanguagePortugueseBrazil" xml:space="preserve"><value>葡萄牙语（巴西）</value></data>
+  <data name="Settings.LanguageEnglishUs" xml:space="preserve"><value>英语（美国）</value></data>
+  <data name="Settings.LanguageSpanish" xml:space="preserve"><value>西班牙语</value></data>
+  <data name="Settings.LanguageJapanese" xml:space="preserve"><value>日语</value></data>
+  <data name="Settings.LanguageGerman" xml:space="preserve"><value>德语</value></data>
+  <data name="Settings.LanguageFrench" xml:space="preserve"><value>法语</value></data>
+  <data name="Settings.LanguageChineseSimplified" xml:space="preserve"><value>简体中文</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>保存(&amp;S)</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>取消(&amp;C)</value></data>
+  <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>选择保存屏幕截图的文件夹</value></data>
+  <data name="Settings.InvalidFolder" xml:space="preserve"><value>请提供有效的保存文件夹。</value></data>
+  <data name="Settings.WarningTitle" xml:space="preserve"><value>Aprint</value></data>
+  <data name="Settings.SelectModifier" xml:space="preserve"><value>请至少为快捷键选择一个修饰键（Ctrl、Shift、Alt 或 Win）。</value></data>
+  <data name="Editor.FormTitle" xml:space="preserve"><value>Aprint - 编辑器</value></data>
+  <data name="Editor.LineColor" xml:space="preserve"><value>线条颜色</value></data>
+  <data name="Editor.LineWidth" xml:space="preserve"><value>线条宽度</value></data>
+  <data name="Editor.TextColor" xml:space="preserve"><value>文字颜色</value></data>
+  <data name="Editor.FillColor" xml:space="preserve"><value>填充颜色</value></data>
+  <data name="Editor.NoFill" xml:space="preserve"><value>无填充</value></data>
+  <data name="Editor.Freehand" xml:space="preserve"><value>手绘</value></data>
+  <data name="Editor.Line" xml:space="preserve"><value>直线</value></data>
+  <data name="Editor.Arrow" xml:space="preserve"><value>箭头</value></data>
+  <data name="Editor.Rectangle" xml:space="preserve"><value>矩形</value></data>
+  <data name="Editor.Circle" xml:space="preserve"><value>圆形</value></data>
+  <data name="Editor.Counter" xml:space="preserve"><value>编号</value></data>
+  <data name="Editor.CounterOptions" xml:space="preserve"><value>编号选项</value></data>
+  <data name="Editor.CounterSize" xml:space="preserve"><value>编号大小</value></data>
+  <data name="Editor.CounterTextColor" xml:space="preserve"><value>编号文字颜色</value></data>
+  <data name="Editor.CounterCircleColor" xml:space="preserve"><value>圆圈颜色</value></data>
+  <data name="Editor.Mask" xml:space="preserve"><value>遮罩</value></data>
+  <data name="Editor.MaskOptions" xml:space="preserve"><value>遮罩选项</value></data>
+  <data name="Editor.MaskColor" xml:space="preserve"><value>遮罩颜色</value></data>
+  <data name="Editor.Highlight" xml:space="preserve"><value>高亮</value></data>
+  <data name="Editor.HighlightSize" xml:space="preserve"><value>高亮宽度</value></data>
+  <data name="Editor.HighlightColor" xml:space="preserve"><value>高亮颜色</value></data>
+  <data name="Editor.Customize" xml:space="preserve"><value>自定义...</value></data>
+  <data name="Editor.Font" xml:space="preserve"><value>选择字体...</value></data>
+  <data name="Editor.FontSize" xml:space="preserve"><value>字体大小</value></data>
+  <data name="Editor.Text" xml:space="preserve"><value>文本</value></data>
+  <data name="Editor.Crop" xml:space="preserve"><value>裁剪</value></data>
+  <data name="Editor.ConfirmCrop" xml:space="preserve"><value>确认</value></data>
+  <data name="Editor.CancelCrop" xml:space="preserve"><value>取消</value></data>
+  <data name="Editor.ConfirmCropToolTip" xml:space="preserve"><value>确认 (Enter)</value></data>
+  <data name="Editor.CancelCropToolTip" xml:space="preserve"><value>取消 (Esc)</value></data>
+  <data name="Editor.TextFormatting" xml:space="preserve"><value>文本格式</value></data>
+  <data name="Editor.TextBold" xml:space="preserve"><value>粗体</value></data>
+  <data name="Editor.TextItalic" xml:space="preserve"><value>斜体</value></data>
+  <data name="Editor.TextUnderline" xml:space="preserve"><value>下划线</value></data>
+  <data name="Editor.TextStrikeout" xml:space="preserve"><value>删除线</value></data>
+  <data name="Editor.Filled" xml:space="preserve"><value>覆盖</value></data>
+  <data name="Editor.Pixelated" xml:space="preserve"><value>像素化</value></data>
+  <data name="Editor.PixelatedSize" xml:space="preserve"><value>像素大小</value></data>
+  <data name="Editor.Undo" xml:space="preserve"><value>撤销</value></data>
+  <data name="Editor.Redo" xml:space="preserve"><value>重做</value></data>
+  <data name="Editor.Copy" xml:space="preserve"><value>复制</value></data>
+  <data name="Editor.NewCapture" xml:space="preserve"><value>新建截图</value></data>
+  <data name="Editor.SaveAs" xml:space="preserve"><value>保存</value></data>
+  <data name="Editor.DrawSection" xml:space="preserve"><value>绘图：</value></data>
+  <data name="Editor.MaskSection" xml:space="preserve"><value>遮罩：</value></data>
+  <data name="Editor.SaveFilter" xml:space="preserve"><value>PNG 图像|*.png|JPEG 图像|*.jpg|位图图像|*.bmp</value></data>
+  <data name="Editor.AutomaticMask" xml:space="preserve"><value>自动遮罩</value></data>
+  <data name="Editor.AutomaticMaskScanning" xml:space="preserve"><value>正在检测要遮罩的文本...</value></data>
+  <data name="Editor.AutomaticMaskReviewHint" xml:space="preserve"><value>按住空格键显示内容，单击要保持可见的文本行。拖动以添加区域，然后按 Enter 应用。</value></data>
+  <data name="Editor.AutomaticMaskRevealActive" xml:space="preserve"><value>空格键已按下：单击要保持可见的文本；松开以进行检查。</value></data>
+  <data name="Editor.AutomaticMaskNoRegions" xml:space="preserve"><value>未检测到文本。分享前请检查图像。</value></data>
+  <data name="Editor.AutomaticMaskUnavailable" xml:space="preserve"><value>OCR 不可用。未应用文本遮罩。</value></data>
+  <data name="Editor.ApplyAutomaticMask" xml:space="preserve"><value>应用遮罩</value></data>
+  <data name="Editor.CancelAutomaticMask" xml:space="preserve"><value>取消遮罩</value></data>
+  <data name="Editor.ApplyAutomaticMaskToolTip" xml:space="preserve"><value>应用遮罩 (Enter)</value></data>
+  <data name="Editor.CancelAutomaticMaskToolTip" xml:space="preserve"><value>取消遮罩 (Esc)</value></data>
+  <data name="Editor.AutomaticMaskApplied" xml:space="preserve"><value>已对图像应用遮罩。</value></data>
+  <data name="Editor.AutomaticMaskNoSelection" xml:space="preserve"><value>未选择要遮罩的区域。</value></data>
+  <data name="Settings.RememberLastTool" xml:space="preserve"><value>记住上次使用的编辑工具</value></data>
+  <data name="Settings.DefaultEditorTool" xml:space="preserve"><value>默认编辑工具：</value></data>
+  <data name="Settings.EditorStartDefault" xml:space="preserve"><value>默认窗口</value></data>
+  <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>最大化窗口</value></data>
+  <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>最小化窗口</value></data>
+  <data name="Settings.CopyAndSave" xml:space="preserve"><value>复制并保存到磁盘</value></data>
+</root>
