@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="App.Name" xml:space="preserve"><value>Aprint</value></data>
+  <data name="App.AlreadyRunning" xml:space="preserve"><value>Aprint पहले से ही सिस्टम ट्रे में चल रहा है।</value></data>
+  <data name="Welcome.Title" xml:space="preserve"><value>शुरुआत करें - Aprint</value></data>
+  <data name="Welcome.Heading" xml:space="preserve"><value>Aprint में आपका स्वागत है</value></data>
+  <data name="Welcome.Intro" xml:space="preserve"><value>अपना काम रोके बिना इमेज कैप्चर करें, उन पर टिप्पणी करें और साझा करें।</value></data>
+  <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>आप क्या कर सकते हैं</value></data>
+  <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- पूरी स्क्रीन कैप्चर करें या कोई क्षेत्र चुनें; कई मॉनिटर पर भी कैप्चर किया जा सकता है।</value></data>
+  <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- हाइलाइट करें, चित्र बनाएँ, टेक्स्ट जोड़ें और मास्क या स्थानीय OCR सुझावों से जानकारी छिपाएँ।</value></data>
+  <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- इमेज कॉपी या सेव करें, उन्हें एडिटर में खोलें या कई कैप्चर को Word दस्तावेज़ में जोड़ें।</value></data>
+  <data name="Welcome.TrayHeading" xml:space="preserve"><value>Aprint कहाँ मिलेगा</value></data>
+  <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint, Windows घड़ी के पास सिस्टम ट्रे में रहता है। मेनू खोलने के लिए उसके आइकन पर राइट-क्लिक करें; कैप्चर शुरू करने के लिए डबल-क्लिक करें। कोई विंडो खुली न होने पर भी ऐप उपलब्ध रहता है।</value></data>
+  <data name="Welcome.ShortcutsHeading" xml:space="preserve"><value>मुख्य शॉर्टकट</value></data>
+  <data name="Welcome.ShortcutCapture" xml:space="preserve"><value>कैप्चर शुरू करें</value></data>
+  <data name="Welcome.ShortcutComplete" xml:space="preserve"><value>कैप्चर पूरा करें</value></data>
+  <data name="Welcome.ShortcutEditor" xml:space="preserve"><value>एडिटर में भेजें</value></data>
+  <data name="Welcome.ShortcutCopy" xml:space="preserve"><value>इमेज कॉपी करें</value></data>
+  <data name="Welcome.ShortcutSave" xml:space="preserve"><value>इमेज सेव करें</value></data>
+  <data name="Welcome.ShortcutCancel" xml:space="preserve"><value>कैप्चर रद्द करें</value></data>
+  <data name="Welcome.ShortcutNewCapture" xml:space="preserve"><value>एडिटर में नया कैप्चर</value></data>
+  <data name="Welcome.ShortcutStartSession" xml:space="preserve"><value>दस्तावेज़ सत्र शुरू करें</value></data>
+  <data name="Welcome.ShortcutEndSession" xml:space="preserve"><value>दस्तावेज़ सत्र समाप्त करें</value></data>
+  <data name="Welcome.Close" xml:space="preserve"><value>बंद करें</value></data>
+  <data name="Welcome.Ok" xml:space="preserve"><value>ठीक है</value></data>
+  <data name="Tray.CaptureNow" xml:space="preserve"><value>अभी स्क्रीनशॉट लें</value></data>
+  <data name="Tray.SelectArea" xml:space="preserve"><value>क्षेत्र चुनें</value></data>
+  <data name="Capture.Region.Capture" xml:space="preserve"><value>कैप्चर करें</value></data>
+  <data name="Capture.Region.FullScreen" xml:space="preserve"><value>पूरी स्क्रीन</value></data>
+  <data name="Capture.Region.CurrentScreen" xml:space="preserve"><value>स्क्रीन</value></data>
+  <data name="Capture.Region.Screen" xml:space="preserve"><value>स्क्रीन</value></data>
+  <data name="Capture.Region.FullScreenTooltip" xml:space="preserve"><value>पूरी स्क्रीन का स्क्रीनशॉट लें</value></data>
+  <data name="Capture.Region.CurrentScreenTooltip" xml:space="preserve"><value>मौजूदा स्क्रीन का स्क्रीनशॉट लें</value></data>
+  <data name="Capture.Region.ScreenTooltip" xml:space="preserve"><value>स्क्रीन {0} का स्क्रीनशॉट लें</value></data>
+  <data name="Capture.Region.SendToEditor" xml:space="preserve"><value>एडिटर में भेजें</value></data>
+  <data name="Capture.Region.Actions" xml:space="preserve"><value>कैप्चर क्रियाएँ</value></data>
+  <data name="Capture.Region.Drawing" xml:space="preserve"><value>चित्र बनाएँ</value></data>
+  <data name="Capture.Region.Freehand" xml:space="preserve"><value>मुक्तहस्त</value></data>
+  <data name="Capture.Region.Line" xml:space="preserve"><value>रेखा</value></data>
+  <data name="Capture.Region.Arrow" xml:space="preserve"><value>तीर</value></data>
+  <data name="Capture.Region.Rectangle" xml:space="preserve"><value>आयत</value></data>
+  <data name="Capture.Region.Circle" xml:space="preserve"><value>वृत्त</value></data>
+  <data name="Capture.Region.Save" xml:space="preserve"><value>सेव करें</value></data>
+  <data name="Capture.Region.Copy" xml:space="preserve"><value>कॉपी करें</value></data>
+  <data name="Tray.CaptureFullScreen" xml:space="preserve"><value>पूरी स्क्रीन का स्क्रीनशॉट लें</value></data>
+  <data name="Tray.Settings" xml:space="preserve"><value>सेटिंग्स</value></data>
+  <data name="Tray.About" xml:space="preserve"><value>ऐप के बारे में</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>बाहर निकलें</value></data>
+  <data name="Tray.IconText" xml:space="preserve"><value>Aprint - स्क्रीनशॉट</value></data>
+  <data name="Tray.SessionIconText" xml:space="preserve"><value>Aprint - सत्र सक्रिय</value></data>
+  <data name="Tray.StartSession" xml:space="preserve"><value>दस्तावेज़ के लिए सत्र शुरू करें</value></data>
+  <data name="Tray.EndSession" xml:space="preserve"><value>दस्तावेज़ सत्र समाप्त करें</value></data>
+  <data name="Tray.SessionStarted" xml:space="preserve"><value>सत्र शुरू हुआ</value></data>
+  <data name="Tray.SessionReady" xml:space="preserve"><value>मुख्य कैप्चर दस्तावेज़ में भेजे जाएँगे।</value></data>
+  <data name="Tray.SessionStartError" xml:space="preserve"><value>सत्र शुरू नहीं किया जा सका</value></data>
+  <data name="Tray.SessionTemplateMissing" xml:space="preserve"><value>सेटिंग्स में मान्य .docx टेम्पलेट चुनें।</value></data>
+  <data name="Tray.SessionUseBlankTemplatePrompt" xml:space="preserve"><value>कोई मान्य Word टेम्पलेट नहीं मिला। क्या आप खाली Word दस्तावेज़ के साथ सत्र शुरू करना चाहते हैं?</value></data>
+  <data name="Tray.SessionEnded" xml:space="preserve"><value>सत्र समाप्त हुआ</value></data>
+  <data name="Tray.SessionEmpty" xml:space="preserve"><value>कोई इमेज नहीं जोड़ी गई; दस्तावेज़ नहीं बनाया गया।</value></data>
+  <data name="Tray.DocumentSaved" xml:space="preserve"><value>दस्तावेज़ सेव किया गया</value></data>
+  <data name="Tray.SessionEndError" xml:space="preserve"><value>सत्र समाप्त नहीं किया जा सका</value></data>
+  <data name="Tray.SessionNotActive" xml:space="preserve"><value>कोई दस्तावेज़ सत्र सक्रिय नहीं है।</value></data>
+  <data name="Tray.DocumentOperationInProgress" xml:space="preserve"><value>दस्तावेज़ की प्रक्रिया पूरी होने तक प्रतीक्षा करें।</value></data>
+  <data name="Tray.ImageAddedToDocument" xml:space="preserve"><value>इमेज दस्तावेज़ में भेजी गई</value></data>
+  <data name="Tray.DocumentImageCount" xml:space="preserve"><value>इमेज: {0}</value></data>
+  <data name="Tray.HotkeyRegisterError" xml:space="preserve"><value>ग्लोबल शॉर्टकट रजिस्टर नहीं किया जा सका। हो सकता है कि कोई दूसरा ऐप पहले से इसका उपयोग कर रहा हो।</value></data>
+  <data name="Tray.ScreenshotCaptured" xml:space="preserve"><value>स्क्रीनशॉट लिया गया</value></data>
+  <data name="Tray.EditorOpened" xml:space="preserve"><value>स्क्रीनशॉट पूरा करने के लिए एडिटर खोला गया।</value></data>
+  <data name="Tray.ClipboardOnly" xml:space="preserve"><value>क्लिपबोर्ड पर कॉपी किया गया।</value></data>
+  <data name="Tray.SavedTo" xml:space="preserve"><value>यहाँ सेव किया गया: {0}</value></data>
+  <data name="Tray.BothSavedAndClipboard" xml:space="preserve"><value>क्लिपबोर्ड पर कॉपी किया गया और यहाँ सेव किया गया: {0}</value></data>
+  <data name="Tray.CapturedFallback" xml:space="preserve"><value>स्क्रीनशॉट लिया गया।</value></data>
+  <data name="Tray.CaptureError" xml:space="preserve"><value>स्क्रीनशॉट लेने में त्रुटि</value></data>
+  <data name="Tray.ScreenshotSaved" xml:space="preserve"><value>स्क्रीनशॉट सेव किया गया</value></data>
+  <data name="Tray.ScreenshotCopied" xml:space="preserve"><value>स्क्रीनशॉट कॉपी किया गया</value></data>
+  <data name="Tray.OpenError" xml:space="preserve"><value>खोलने में त्रुटि</value></data>
+  <data name="Tray.AboutText" xml:space="preserve"><value>कॉर्पोरेट परिवेश के लिए बनाया गया एक शक्तिशाली और अत्यधिक कॉन्फ़िगर करने योग्य स्क्रीनशॉट टूल, जो गोपनीयता और डेटा सुरक्षा को प्राथमिकता देता है। यह स्क्रीनशॉट एकत्र या प्रसारित नहीं करता।</value></data>
+  <data name="Tray.AboutAuthor" xml:space="preserve"><value>Adriano Ramos da Silva द्वारा निर्मित</value></data>
+  <data name="Tray.AboutVersion" xml:space="preserve"><value>संस्करण {0}</value></data>
+  <data name="Tray.AboutLinkedIn" xml:space="preserve"><value>linkedin.com/in/adrianorsilva</value></data>
+  <data name="Tray.AboutLinkedInToolTip" xml:space="preserve"><value>अगर इस ऐप ने आपका काम थोड़ा आसान किया है, तो नमस्ते कहें।</value></data>
+  <data name="Tray.AboutClose" xml:space="preserve"><value>बंद करें</value></data>
+  <data name="Tray.AboutTitle" xml:space="preserve"><value>ऐप के बारे में</value></data>
+  <data name="Settings.FormTitle" xml:space="preserve"><value>Aprint - सेटिंग्स</value></data>
+  <data name="Settings.HotkeyGroup" xml:space="preserve"><value>शॉर्टकट कुंजी</value></data>
+  <data name="Settings.CaptureHotkeyLabel" xml:space="preserve"><value>इमेज कैप्चर करने का शॉर्टकट</value></data>
+  <data name="Settings.StartSessionHotkeyLabel" xml:space="preserve"><value>दस्तावेज़ के लिए कैप्चर सत्र शुरू करने का शॉर्टकट:</value></data>
+  <data name="Settings.EndSessionHotkeyLabel" xml:space="preserve"><value>दस्तावेज़ के लिए कैप्चर सत्र समाप्त करने का शॉर्टकट:</value></data>
+  <data name="Settings.SessionGroup" xml:space="preserve"><value>सत्र</value></data>
+  <data name="Settings.DocumentTemplateLabel" xml:space="preserve"><value>दस्तावेज़ टेम्पलेट (.docx):</value></data>
+  <data name="Settings.DocumentOutputFolderLabel" xml:space="preserve"><value>दस्तावेज़ इस फ़ोल्डर में सेव करें:</value></data>
+  <data name="Settings.DocumentTemplateFilter" xml:space="preserve"><value>Word दस्तावेज़ (*.docx)|*.docx</value></data>
+  <data name="Settings.CloseEditorAfterDocumentSend" xml:space="preserve"><value>इमेज दस्तावेज़ में भेजने के बाद एडिटर बंद करें</value></data>
+  <data name="Settings.CloseAllEditorsOnSessionEnd" xml:space="preserve"><value>सत्र समाप्त होने पर सभी एडिटर बंद करें</value></data>
+  <data name="Settings.SaveDocumentWithoutPrompt" xml:space="preserve"><value>बिना पूछे दस्तावेज़ सेव करें</value></data>
+  <data name="Settings.DuplicateHotkeys" xml:space="preserve"><value>कैप्चर, शुरू और समाप्त करने के शॉर्टकट अलग-अलग होने चाहिए।</value></data>
+  <data name="Settings.InvalidDocumentTemplate" xml:space="preserve"><value>टेम्पलेट के रूप में उपयोग करने के लिए मौजूदा .docx फ़ाइल चुनें।</value></data>
+  <data name="Capture.Region.SendToDocument" xml:space="preserve"><value>दस्तावेज़ में भेजें</value></data>
+  <data name="Editor.SendToDocument" xml:space="preserve"><value>दस्तावेज़ में भेजें</value></data>
+  <data name="Settings.ForcePrintScreen" xml:space="preserve"><value>कैप्चर करने के लिए Print Screen कुंजी का उपयोग करें</value></data>
+  <data name="Settings.CaptureModeGroup" xml:space="preserve"><value>कैप्चर मोड</value></data>
+  <data name="Settings.CaptureGroup" xml:space="preserve"><value>कैप्चर</value></data>
+  <data name="Settings.CaptureModeLabel" xml:space="preserve"><value>कैप्चर मोड:</value></data>
+  <data name="Settings.CaptureAllScreens" xml:space="preserve"><value>डिफ़ॉल्ट (पूरी स्क्रीन)</value></data>
+  <data name="Settings.CaptureCursorScreen" xml:space="preserve"><value>वह स्क्रीन जहाँ कर्सर है</value></data>
+  <data name="Settings.CaptureSelectArea" xml:space="preserve"><value>क्षेत्र चुनें</value></data>
+  <data name="Settings.ActionGroup" xml:space="preserve"><value>स्क्रीनशॉट लेने के बाद:</value></data>
+  <data name="Settings.SavePathLabel" xml:space="preserve"><value>फ़ाइलें इस फ़ोल्डर में सेव करें:</value></data>
+  <data name="Settings.DefaultScreenshotFormat" xml:space="preserve"><value>डिफ़ॉल्ट इमेज फ़ॉर्मैट:</value></data>
+  <data name="Settings.ScreenshotFormatPng" xml:space="preserve"><value>PNG इमेज</value></data>
+  <data name="Settings.ScreenshotFormatJpeg" xml:space="preserve"><value>JPEG इमेज</value></data>
+  <data name="Settings.ScreenshotFormatBmp" xml:space="preserve"><value>BMP इमेज</value></data>
+  <data name="Settings.Browse" xml:space="preserve"><value>ब्राउज़ करें (&amp;B)...</value></data>
+  <data name="Settings.SaveToDiskOnly" xml:space="preserve"><value>डिस्क पर सेव करें</value></data>
+  <data name="Settings.ClipboardOnly" xml:space="preserve"><value>क्लिपबोर्ड पर कॉपी करें</value></data>
+  <data name="Settings.NotificationClickGroup" xml:space="preserve"><value>सूचना बैनर पर क्लिक करने पर</value></data>
+  <data name="Settings.ClickNone" xml:space="preserve"><value>कोई कार्रवाई नहीं</value></data>
+  <data name="Settings.ClickOpenFolder" xml:space="preserve"><value>फ़ोल्डर खोलें</value></data>
+  <data name="Settings.ClickOpenFile" xml:space="preserve"><value>फ़ाइल खोलें</value></data>
+  <data name="Settings.ClickOpenEditor" xml:space="preserve"><value>एडिटर खोलें</value></data>
+  <data name="Settings.GeneralGroup" xml:space="preserve"><value>सामान्य</value></data>
+  <data name="Settings.EditorGroup" xml:space="preserve"><value>एडिटर</value></data>
+  <data name="Settings.NotificationClickLabel" xml:space="preserve"><value>सूचना पर क्लिक करने पर:</value></data>
+  <data name="Settings.OpenEditorAfterCapture" xml:space="preserve"><value>कैप्चर के बाद एडिटर खोलें</value></data>
+  <data name="Settings.OutsideCaptureClickActionLabel" xml:space="preserve"><value>कैप्चर क्षेत्र के बाहर क्लिक करने पर:</value></data>
+  <data name="Settings.OutsideClickSelectNewArea" xml:space="preserve"><value>नया क्षेत्र चुनें</value></data>
+  <data name="Settings.OutsideClickExit" xml:space="preserve"><value>चयन मोड से बाहर निकलें</value></data>
+  <data name="Settings.OutsideClickNone" xml:space="preserve"><value>कोई कार्रवाई नहीं</value></data>
+  <data name="Settings.ShowToolLabels" xml:space="preserve"><value>बटनों पर लेबल दिखाएँ</value></data>
+  <data name="Settings.SaveEditorImageWithoutPrompt" xml:space="preserve"><value>बिना पूछे सेव करें</value></data>
+  <data name="Settings.CloseEditorOnCopyOrSave" xml:space="preserve"><value>इमेज कॉपी या सेव करने पर एडिटर बंद करें</value></data>
+  <data name="Settings.AutoCloseEditorWhenInactive" xml:space="preserve"><value>निष्क्रिय होने पर अपने-आप बंद करें</value></data>
+  <data name="Settings.Inactivity30Seconds" xml:space="preserve"><value>30 सेकंड</value></data>
+  <data name="Settings.Inactivity1Minute" xml:space="preserve"><value>1 मिनट</value></data>
+  <data name="Settings.Inactivity3Minutes" xml:space="preserve"><value>3 मिनट</value></data>
+  <data name="Settings.Inactivity5Minutes" xml:space="preserve"><value>5 मिनट</value></data>
+  <data name="Settings.ShowNotification" xml:space="preserve"><value>स्क्रीनशॉट के बाद सूचना दिखाएँ</value></data>
+  <data name="Settings.PlaySound" xml:space="preserve"><value>कैप्चर के बाद Windows सूचना ध्वनि चलाएँ</value></data>
+  <data name="Settings.StartWithWindows" xml:space="preserve"><value>Windows के साथ अपने-आप शुरू करें</value></data>
+  <data name="Settings.StartupError" xml:space="preserve"><value>Windows स्टार्टअप सेटिंग पढ़ी या बदली नहीं जा सकी: {0}</value></data>
+  <data name="Settings.StartupBlocked" xml:space="preserve"><value>Windows ने स्टार्टअप में बदलाव रोक दिया। स्टार्टअप ऐप सेटिंग्स या व्यवस्थापक की नीति जाँचें।</value></data>
+  <data name="Settings.LanguageLabel" xml:space="preserve"><value>भाषा:</value></data>
+  <data name="Settings.LanguageSystem" xml:space="preserve"><value>सिस्टम भाषा का उपयोग करें</value></data>
+  <data name="Settings.LanguagePortugueseBrazil" xml:space="preserve"><value>पुर्तगाली (ब्राज़ील)</value></data>
+  <data name="Settings.LanguageEnglishUs" xml:space="preserve"><value>अंग्रेज़ी (संयुक्त राज्य)</value></data>
+  <data name="Settings.LanguageSpanish" xml:space="preserve"><value>स्पैनिश</value></data>
+  <data name="Settings.LanguageJapanese" xml:space="preserve"><value>जापानी</value></data>
+  <data name="Settings.LanguageGerman" xml:space="preserve"><value>जर्मन</value></data>
+  <data name="Settings.LanguageFrench" xml:space="preserve"><value>फ़्रेंच</value></data>
+  <data name="Settings.LanguageChineseSimplified" xml:space="preserve"><value>सरलीकृत चीनी</value></data>
+  <data name="Settings.LanguageHindi" xml:space="preserve"><value>हिन्दी</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>सेव करें (&amp;S)</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>रद्द करें (&amp;C)</value></data>
+  <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>स्क्रीनशॉट सेव करने के लिए फ़ोल्डर चुनें</value></data>
+  <data name="Settings.InvalidFolder" xml:space="preserve"><value>मान्य सेव फ़ोल्डर दें।</value></data>
+  <data name="Settings.WarningTitle" xml:space="preserve"><value>Aprint</value></data>
+  <data name="Settings.SelectModifier" xml:space="preserve"><value>शॉर्टकट के लिए कम-से-कम एक मॉडिफ़ायर (Ctrl, Shift, Alt या Win) चुनें।</value></data>
+  <data name="Editor.FormTitle" xml:space="preserve"><value>Aprint - एडिटर</value></data>
+  <data name="Editor.LineColor" xml:space="preserve"><value>रेखा का रंग</value></data>
+  <data name="Editor.LineWidth" xml:space="preserve"><value>रेखा की मोटाई</value></data>
+  <data name="Editor.TextColor" xml:space="preserve"><value>टेक्स्ट का रंग</value></data>
+  <data name="Editor.FillColor" xml:space="preserve"><value>भरने का रंग</value></data>
+  <data name="Editor.NoFill" xml:space="preserve"><value>कोई भराव नहीं</value></data>
+  <data name="Editor.Freehand" xml:space="preserve"><value>मुक्तहस्त</value></data>
+  <data name="Editor.Line" xml:space="preserve"><value>रेखा</value></data>
+  <data name="Editor.Arrow" xml:space="preserve"><value>तीर</value></data>
+  <data name="Editor.Rectangle" xml:space="preserve"><value>आयत</value></data>
+  <data name="Editor.Circle" xml:space="preserve"><value>वृत्त</value></data>
+  <data name="Editor.Counter" xml:space="preserve"><value>काउंटर</value></data>
+  <data name="Editor.CounterOptions" xml:space="preserve"><value>काउंटर विकल्प</value></data>
+  <data name="Editor.CounterSize" xml:space="preserve"><value>काउंटर का आकार</value></data>
+  <data name="Editor.CounterTextColor" xml:space="preserve"><value>काउंटर टेक्स्ट का रंग</value></data>
+  <data name="Editor.CounterCircleColor" xml:space="preserve"><value>वृत्त का रंग</value></data>
+  <data name="Editor.Mask" xml:space="preserve"><value>मास्क</value></data>
+  <data name="Editor.MaskOptions" xml:space="preserve"><value>मास्क विकल्प</value></data>
+  <data name="Editor.MaskColor" xml:space="preserve"><value>मास्क का रंग</value></data>
+  <data name="Editor.Highlight" xml:space="preserve"><value>हाइलाइट</value></data>
+  <data name="Editor.HighlightSize" xml:space="preserve"><value>हाइलाइट का आकार</value></data>
+  <data name="Editor.HighlightColor" xml:space="preserve"><value>हाइलाइट का रंग</value></data>
+  <data name="Editor.Customize" xml:space="preserve"><value>अनुकूलित करें...</value></data>
+  <data name="Editor.Font" xml:space="preserve"><value>फ़ॉन्ट चुनें...</value></data>
+  <data name="Editor.FontSize" xml:space="preserve"><value>फ़ॉन्ट आकार</value></data>
+  <data name="Editor.Text" xml:space="preserve"><value>टेक्स्ट</value></data>
+  <data name="Editor.Crop" xml:space="preserve"><value>क्रॉप करें</value></data>
+  <data name="Editor.ConfirmCrop" xml:space="preserve"><value>पुष्टि करें</value></data>
+  <data name="Editor.CancelCrop" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="Editor.ConfirmCropToolTip" xml:space="preserve"><value>पुष्टि करें (Enter)</value></data>
+  <data name="Editor.CancelCropToolTip" xml:space="preserve"><value>रद्द करें (Esc)</value></data>
+  <data name="Editor.TextFormatting" xml:space="preserve"><value>टेक्स्ट फ़ॉर्मैटिंग</value></data>
+  <data name="Editor.TextBold" xml:space="preserve"><value>बोल्ड</value></data>
+  <data name="Editor.TextItalic" xml:space="preserve"><value>इटैलिक</value></data>
+  <data name="Editor.TextUnderline" xml:space="preserve"><value>रेखांकित</value></data>
+  <data name="Editor.TextStrikeout" xml:space="preserve"><value>स्ट्राइकथ्रू</value></data>
+  <data name="Editor.Filled" xml:space="preserve"><value>ढकें</value></data>
+  <data name="Editor.Pixelated" xml:space="preserve"><value>पिक्सेलेट करें</value></data>
+  <data name="Editor.PixelatedSize" xml:space="preserve"><value>पिक्सेल का आकार</value></data>
+  <data name="Editor.Undo" xml:space="preserve"><value>पूर्ववत करें</value></data>
+  <data name="Editor.Redo" xml:space="preserve"><value>फिर से करें</value></data>
+  <data name="Editor.Copy" xml:space="preserve"><value>कॉपी करें</value></data>
+  <data name="Editor.NewCapture" xml:space="preserve"><value>नया कैप्चर</value></data>
+  <data name="Editor.SaveAs" xml:space="preserve"><value>सेव करें</value></data>
+  <data name="Editor.DrawSection" xml:space="preserve"><value>चित्र बनाएँ:</value></data>
+  <data name="Editor.MaskSection" xml:space="preserve"><value>मास्क:</value></data>
+  <data name="Editor.SaveFilter" xml:space="preserve"><value>PNG इमेज|*.png|JPEG इमेज|*.jpg|बिटमैप इमेज|*.bmp</value></data>
+  <data name="Editor.AutomaticMask" xml:space="preserve"><value>स्वचालित मास्क</value></data>
+  <data name="Editor.AutomaticMaskScanning" xml:space="preserve"><value>मास्क करने के लिए टेक्स्ट खोजा जा रहा है...</value></data>
+  <data name="Editor.AutomaticMaskReviewHint" xml:space="preserve"><value>टेक्स्ट दिखाने के लिए Space दबाकर रखें और जो पंक्तियाँ दिखती रहनी चाहिए उन पर क्लिक करें। क्षेत्र जोड़ने के लिए ड्रैग करें; लागू करने के लिए Enter दबाएँ।</value></data>
+  <data name="Editor.AutomaticMaskRevealActive" xml:space="preserve"><value>Space दबा हुआ है: टेक्स्ट को दिखता रखने के लिए उस पर क्लिक करें; समीक्षा के लिए Space छोड़ें।</value></data>
+  <data name="Editor.AutomaticMaskNoRegions" xml:space="preserve"><value>कोई टेक्स्ट नहीं मिला। साझा करने से पहले इमेज की समीक्षा करें।</value></data>
+  <data name="Editor.AutomaticMaskUnavailable" xml:space="preserve"><value>OCR उपलब्ध नहीं है। कोई टेक्स्ट मास्क लागू नहीं किया गया।</value></data>
+  <data name="Editor.ApplyAutomaticMask" xml:space="preserve"><value>मास्क लागू करें</value></data>
+  <data name="Editor.CancelAutomaticMask" xml:space="preserve"><value>मास्क रद्द करें</value></data>
+  <data name="Editor.ApplyAutomaticMaskToolTip" xml:space="preserve"><value>मास्क लागू करें (Enter)</value></data>
+  <data name="Editor.CancelAutomaticMaskToolTip" xml:space="preserve"><value>मास्क रद्द करें (Esc)</value></data>
+  <data name="Editor.AutomaticMaskApplied" xml:space="preserve"><value>इमेज पर मास्क लागू किए गए।</value></data>
+  <data name="Editor.AutomaticMaskNoSelection" xml:space="preserve"><value>मास्क करने के लिए कोई क्षेत्र नहीं चुना गया।</value></data>
+  <data name="Settings.RememberLastTool" xml:space="preserve"><value>आखिरी बार इस्तेमाल किया गया एडिटर टूल याद रखें</value></data>
+  <data name="Settings.DefaultEditorTool" xml:space="preserve"><value>डिफ़ॉल्ट एडिटर टूल:</value></data>
+  <data name="Settings.EditorStartDefault" xml:space="preserve"><value>डिफ़ॉल्ट विंडो</value></data>
+  <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>अधिकतम आकार की विंडो</value></data>
+  <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>न्यूनतम आकार की विंडो</value></data>
+  <data name="Settings.CopyAndSave" xml:space="preserve"><value>कॉपी करें और डिस्क पर सेव करें</value></data>
+</root>

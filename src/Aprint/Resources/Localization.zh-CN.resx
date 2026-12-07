@@ -152,6 +152,7 @@
   <data name="Settings.LanguageGerman" xml:space="preserve"><value>德语</value></data>
   <data name="Settings.LanguageFrench" xml:space="preserve"><value>法语</value></data>
   <data name="Settings.LanguageChineseSimplified" xml:space="preserve"><value>简体中文</value></data>
+  <data name="Settings.LanguageHindi" xml:space="preserve"><value>印地语</value></data>
   <data name="Settings.Save" xml:space="preserve"><value>保存(&amp;S)</value></data>
   <data name="Settings.Cancel" xml:space="preserve"><value>取消(&amp;C)</value></data>
   <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>选择保存屏幕截图的文件夹</value></data>
