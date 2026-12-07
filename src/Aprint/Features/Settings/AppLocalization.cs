@@ -12,6 +12,7 @@ public static class AppLocalization
     public const string JapaneseCode = "ja";
     public const string GermanCode = "de";
     public const string FrenchCode = "fr";
+    public const string ChineseSimplifiedCode = "zh-CN";
 
     private static readonly CultureInfo PortugueseBrazil = CultureInfo.GetCultureInfo(PortugueseBrazilCode);
     private static readonly CultureInfo EnglishUs = CultureInfo.GetCultureInfo(EnglishUsCode);
@@ -19,6 +20,7 @@ public static class AppLocalization
     private static readonly CultureInfo Japanese = CultureInfo.GetCultureInfo(JapaneseCode);
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo(GermanCode);
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo(FrenchCode);
+    private static readonly CultureInfo ChineseSimplified = CultureInfo.GetCultureInfo(ChineseSimplifiedCode);
     private static readonly ResourceManager ResourceManager = new("Aprint.Resources.Localization", typeof(AppLocalization).Assembly);
     private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 
@@ -67,6 +69,11 @@ public static class AppLocalization
             return French;
         }
 
+        if (string.Equals(languageCode, ChineseSimplifiedCode, StringComparison.OrdinalIgnoreCase))
+        {
+            return ChineseSimplified;
+        }
+
         return ResolveSystemCulture(systemCulture);
     }
 
@@ -85,6 +92,7 @@ public static class AppLocalization
         (JapaneseCode, Translate("Settings.LanguageJapanese")),
         (GermanCode, Translate("Settings.LanguageGerman")),
         (FrenchCode, Translate("Settings.LanguageFrench")),
+        (ChineseSimplifiedCode, Translate("Settings.LanguageChineseSimplified")),
     ];
 
     private static CultureInfo ResolveSystemCulture(CultureInfo systemCulture)
@@ -112,6 +120,11 @@ public static class AppLocalization
         if (systemCulture.TwoLetterISOLanguageName.Equals("fr", StringComparison.OrdinalIgnoreCase))
         {
             return French;
+        }
+
+        if (systemCulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase))
+        {
+            return ChineseSimplified;
         }
 
         if (systemCulture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase))

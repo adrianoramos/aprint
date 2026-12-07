@@ -498,6 +498,9 @@
   <data name="Settings.LanguageFrench" xml:space="preserve">
     <value>Francês</value>
   </data>
+  <data name="Settings.LanguageChineseSimplified" xml:space="preserve">
+    <value>Chinês (simplificado)</value>
+  </data>
   <data name="Settings.Save" xml:space="preserve">
     <value>&amp;Salvar</value>
   </data>
