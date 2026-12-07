@@ -501,6 +501,9 @@
   <data name="Settings.LanguageChineseSimplified" xml:space="preserve">
     <value>Chinês (simplificado)</value>
   </data>
+  <data name="Settings.LanguageHindi" xml:space="preserve">
+    <value>Hindi</value>
+  </data>
   <data name="Settings.Save" xml:space="preserve">
     <value>&amp;Salvar</value>
   </data>

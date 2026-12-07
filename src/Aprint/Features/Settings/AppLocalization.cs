@@ -13,6 +13,7 @@ public static class AppLocalization
     public const string GermanCode = "de";
     public const string FrenchCode = "fr";
     public const string ChineseSimplifiedCode = "zh-CN";
+    public const string HindiCode = "hi";
 
     private static readonly CultureInfo PortugueseBrazil = CultureInfo.GetCultureInfo(PortugueseBrazilCode);
     private static readonly CultureInfo EnglishUs = CultureInfo.GetCultureInfo(EnglishUsCode);
@@ -21,6 +22,7 @@ public static class AppLocalization
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo(GermanCode);
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo(FrenchCode);
     private static readonly CultureInfo ChineseSimplified = CultureInfo.GetCultureInfo(ChineseSimplifiedCode);
+    private static readonly CultureInfo Hindi = CultureInfo.GetCultureInfo(HindiCode);
     private static readonly ResourceManager ResourceManager = new("Aprint.Resources.Localization", typeof(AppLocalization).Assembly);
     private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 
@@ -74,6 +76,11 @@ public static class AppLocalization
             return ChineseSimplified;
         }
 
+        if (string.Equals(languageCode, HindiCode, StringComparison.OrdinalIgnoreCase))
+        {
+            return Hindi;
+        }
+
         return ResolveSystemCulture(systemCulture);
     }
 
@@ -93,6 +100,7 @@ public static class AppLocalization
         (GermanCode, Translate("Settings.LanguageGerman")),
         (FrenchCode, Translate("Settings.LanguageFrench")),
         (ChineseSimplifiedCode, Translate("Settings.LanguageChineseSimplified")),
+        (HindiCode, Translate("Settings.LanguageHindi")),
     ];
 
     private static CultureInfo ResolveSystemCulture(CultureInfo systemCulture)
@@ -125,6 +133,11 @@ public static class AppLocalization
         if (systemCulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase))
         {
             return ChineseSimplified;
+        }
+
+        if (systemCulture.TwoLetterISOLanguageName.Equals("hi", StringComparison.OrdinalIgnoreCase))
+        {
+            return Hindi;
         }
 
         if (systemCulture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase))
