@@ -10,11 +10,13 @@ public static class AppLocalization
     public const string EnglishUsCode = "en-US";
     public const string SpanishCode = "es";
     public const string JapaneseCode = "ja";
+    public const string GermanCode = "de";
 
     private static readonly CultureInfo PortugueseBrazil = CultureInfo.GetCultureInfo(PortugueseBrazilCode);
     private static readonly CultureInfo EnglishUs = CultureInfo.GetCultureInfo(EnglishUsCode);
     private static readonly CultureInfo Spanish = CultureInfo.GetCultureInfo(SpanishCode);
     private static readonly CultureInfo Japanese = CultureInfo.GetCultureInfo(JapaneseCode);
+    private static readonly CultureInfo German = CultureInfo.GetCultureInfo(GermanCode);
     private static readonly ResourceManager ResourceManager = new("Aprint.Resources.Localization", typeof(AppLocalization).Assembly);
     private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 
@@ -53,6 +55,11 @@ public static class AppLocalization
             return Japanese;
         }
 
+        if (string.Equals(languageCode, GermanCode, StringComparison.OrdinalIgnoreCase))
+        {
+            return German;
+        }
+
         return ResolveSystemCulture(systemCulture);
     }
 
@@ -69,6 +76,7 @@ public static class AppLocalization
         (EnglishUsCode, Translate("Settings.LanguageEnglishUs")),
         (SpanishCode, Translate("Settings.LanguageSpanish")),
         (JapaneseCode, Translate("Settings.LanguageJapanese")),
+        (GermanCode, Translate("Settings.LanguageGerman")),
     ];
 
     private static CultureInfo ResolveSystemCulture(CultureInfo systemCulture)
@@ -86,6 +94,11 @@ public static class AppLocalization
         if (systemCulture.TwoLetterISOLanguageName.Equals("ja", StringComparison.OrdinalIgnoreCase))
         {
             return Japanese;
+        }
+
+        if (systemCulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase))
+        {
+            return German;
         }
 
         if (systemCulture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase))

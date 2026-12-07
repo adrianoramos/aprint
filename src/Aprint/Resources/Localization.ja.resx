@@ -149,6 +149,7 @@
   <data name="Settings.LanguageEnglishUs" xml:space="preserve"><value>英語（米国）</value></data>
   <data name="Settings.LanguageSpanish" xml:space="preserve"><value>スペイン語</value></data>
   <data name="Settings.LanguageJapanese" xml:space="preserve"><value>日本語</value></data>
+  <data name="Settings.LanguageGerman" xml:space="preserve"><value>ドイツ語</value></data>
   <data name="Settings.Save" xml:space="preserve"><value>保存(&amp;S)</value></data>
   <data name="Settings.Cancel" xml:space="preserve"><value>キャンセル(&amp;C)</value></data>
   <data name="Settings.SelectSaveFolder" xml:space="preserve"><value>キャプチャの保存先フォルダーを選択してください</value></data>
