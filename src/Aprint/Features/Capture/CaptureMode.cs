@@ -6,6 +6,7 @@ public enum CaptureMode
     AllScreens,
     ScreenWithCursor,
     SelectArea,
+    SelectWindow,
 }
 
 public enum OutsideCaptureClickAction

@@ -232,4 +232,7 @@
   <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>カスタム: {0} 秒</value></data>
   <data name="Tray.DelaySaveError" xml:space="preserve"><value>キャプチャの遅延を保存できませんでした</value></data>
+  <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>ウィンドウを選択</value></data>
+  <data name="Capture.Window.Title" xml:space="preserve"><value>ウィンドウを選択</value></data>
+  <data name="Capture.Window.Unavailable" xml:space="preserve"><value>ウィンドウが利用できないか、キャプチャできません。別のウィンドウを選択するか、再試行してください。</value></data>
 </root>

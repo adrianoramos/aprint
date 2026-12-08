@@ -9,14 +9,16 @@ namespace Aprint.Application;
 public sealed class CaptureWorkflow
 {
     private readonly Func<CaptureMode, Bitmap> _captureScreen;
+    private readonly Func<RegionSelectorForm, DialogResult> _showSelector;
 
     public CaptureWorkflow() : this(ScreenshotService.CaptureScreen)
     {
     }
 
-    internal CaptureWorkflow(Func<CaptureMode, Bitmap> captureScreen)
+    internal CaptureWorkflow(Func<CaptureMode, Bitmap> captureScreen, Func<RegionSelectorForm, DialogResult>? showSelector = null)
     {
         _captureScreen = captureScreen;
+        _showSelector = showSelector ?? (selector => selector.ShowDialog());
     }
 
     public async Task<CaptureResult?> ExecuteAsync(
@@ -58,7 +60,7 @@ public sealed class CaptureWorkflow
         }
 
         var selectedMode = captureModeOverride ?? settings.CaptureMode;
-        var captureMode = selectedMode == CaptureMode.SelectArea
+        var captureMode = selectedMode is CaptureMode.SelectArea or CaptureMode.SelectWindow
             ? CaptureMode.AllScreens
             : selectedMode;
         Bitmap? fullBitmap = _captureScreen(captureMode);
@@ -167,7 +169,7 @@ public sealed class CaptureWorkflow
         return (openEditor, copyToClipboard, saveToDisk);
     }
 
-    private static Bitmap? GetSelectedRegionOrNull(
+    private Bitmap? GetSelectedRegionOrNull(
         Bitmap fullBitmap,
         CaptureMode captureMode,
         AppSettings settings,
@@ -182,7 +184,7 @@ public sealed class CaptureWorkflow
         wasCancelled = false;
         selectedCaptureTool = settings.LastCaptureTool;
         selectedAction = null;
-        if (captureMode != CaptureMode.SelectArea)
+        if (captureMode is not (CaptureMode.SelectArea or CaptureMode.SelectWindow))
         {
             return null;
         }
@@ -207,7 +209,8 @@ public sealed class CaptureWorkflow
             settings.LastCounterTextColorArgb,
             settings.LastCounterCircleColorArgb,
             settings.LastLineWidth,
-            documentSessionActive);
+            documentSessionActive,
+            captureMode == CaptureMode.SelectWindow);
         BindSelectorSettings(selector, settings, settingsChanged);
         if (sendToEditorWithOwnership is not null)
         {
@@ -218,8 +221,13 @@ public sealed class CaptureWorkflow
             selector.SendToEditorRequested += sendToEditor;
         }
 
-        var dialogResult = selector.ShowDialog();
+        var dialogResult = _showSelector(selector);
         selectedCaptureTool = selector.LastUsedTool;
+        if (dialogResult == DialogResult.OK && selector.TakeWindowBitmap() is { } windowBitmap)
+        {
+            selectedAction = RegionSelectionAction.Capture;
+            return windowBitmap;
+        }
         if (dialogResult != DialogResult.OK || selector.SelectedRegion is not { } region || selector.SelectedAction is not { } action)
         {
             wasCancelled = true;

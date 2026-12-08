@@ -4,7 +4,7 @@ Aprint is a Windows application for capturing, annotating, redacting, and sharin
 
 ## Features
 
-- Capture all monitors, the monitor under the cursor, or a selected rectangular region.
+- Capture all monitors, the monitor under the cursor, a selected rectangular region, or a selected window.
 - Annotate while selecting a region or afterward in a dedicated editing window.
 - Freehand drawing, lines, arrows, rectangles, circles, translucent highlighting, formatted text, and numbered markers.
 - Solid or pixelated masks, applied manually or to text regions suggested by Windows OCR.
@@ -34,6 +34,9 @@ Under **Settings > Capture**, choose a mode:
 - **All screens** captures the combined virtual area of all monitors.
 - **Screen under cursor** captures the monitor where the pointer is located.
 - **Select region** lets you drag a rectangle across the virtual screen area. With multiple monitors, the bar at the top also lets you capture all monitors, the monitor under the cursor, or a specific monitor.
+- **Select window** opens the capture overlay with window selection enabled. Move the pointer over a visible application window to highlight it, then click to capture it. Taskbars, desktop surfaces, non-activating windows, and tool windows that do not identify themselves as application windows are excluded; regular owned dialogs remain selectable. Press `Esc` to cancel. The window icon on the region selection bar also toggles this mode; click it again to return to region selection.
+
+Window capture requests the window's own rendering, so overlapping windows are not included. It captures the DWM visible frame (including its border, but excluding the external shadow and invisible resize margins), in physical pixels at the window's monitor DPI. A partly off-screen window retains its full frame; a window entirely outside the monitors, minimized, hidden, closed, or on another virtual desktop is unavailable. Some applications or protected content do not support window rendering and may return blank or incomplete images even when Windows reports success. A reported failure is shown in the overlay, where you can select another window or retry; Aprint does not fall back to a screen capture that might include other windows. Window captures use the same configured copy, save, editor, and document-session actions as screen captures.
 
 When selecting a region, drag to define the rectangle. You can choose what happens when you click outside the selection: start a new selection, exit capture mode, or ignore the click. Press `Esc` to cancel.
 
