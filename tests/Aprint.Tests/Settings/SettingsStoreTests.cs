@@ -9,6 +9,14 @@ public sealed class SettingsStoreTests : IDisposable
     private readonly string _testDirectory = Path.Combine(Path.GetTempPath(), "Aprint.Tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
+    public void WindowCaptureModeSurvivesSavingAndLoading()
+    {
+        var store = new SettingsStore(Path.Combine(_testDirectory, "settings.json"));
+        store.Save(new AppSettings { CaptureMode = CaptureMode.SelectWindow });
+        Assert.Equal(CaptureMode.SelectWindow, store.Load().CaptureMode);
+    }
+
+    [Fact]
     public void SaveAndLoadPreserveSettings()
     {
         var filePath = Path.Combine(_testDirectory, "settings.json");

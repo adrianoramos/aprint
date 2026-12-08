@@ -141,6 +141,7 @@ public sealed class SettingsFormTests
     [InlineData(CaptureMode.AllScreens, false)]
     [InlineData(CaptureMode.ScreenWithCursor, false)]
     [InlineData(CaptureMode.SelectArea, true)]
+    [InlineData(CaptureMode.SelectWindow, false)]
     public void OutsideClickActionIsEnabledOnlyForAreaSelection(CaptureMode initialMode, bool expectedEnabled)
     {
         using var form = new SettingsForm(new AppSettings

@@ -725,4 +725,7 @@
   <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} seconds</value></data>
   <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>Custom: {0} s</value></data>
   <data name="Tray.DelaySaveError" xml:space="preserve"><value>Could not save capture delay</value></data>
+  <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>Select window</value></data>
+  <data name="Capture.Window.Title" xml:space="preserve"><value>Select window</value></data>
+  <data name="Capture.Window.Unavailable" xml:space="preserve"><value>The window is unavailable or cannot be captured. Select another window or try again.</value></data>
 </root>

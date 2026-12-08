@@ -7,8 +7,134 @@ using Aprint.Features.Settings;
 
 namespace Aprint.Tests.Application;
 
+[Collection("Localization")]
 public sealed class CaptureWorkflowTests
 {
+    [Fact]
+    public async Task WindowCaptureUsesExistingDocumentRouting()
+    {
+        var workflow = new CaptureWorkflow(
+            mode =>
+            {
+                Assert.Equal(CaptureMode.AllScreens, mode);
+                return new Bitmap(30, 40);
+            },
+            selector => ShowWindowSelection(selector, activate: false));
+        using var result = await workflow.ExecuteAsync(new AppSettings
+        {
+            CaptureMode = CaptureMode.SelectWindow,
+            CaptureAction = CaptureAction.Both,
+            OpenEditorAfterCapture = true,
+        }, documentSessionActive: true);
+
+        Assert.NotNull(result);
+        Assert.Equal(new Size(3, 4), result.Bitmap.Size);
+        Assert.True(result.SendToDocument);
+        Assert.False(result.OpenEditor);
+        Assert.Null(result.SavedFilePath);
+    }
+
+    [Fact]
+    public async Task CancellingWindowSelectionPerformsNoActions()
+    {
+        var workflow = new CaptureWorkflow(_ => new Bitmap(10, 10), _ => DialogResult.Cancel);
+        using var result = await workflow.ExecuteAsync(new AppSettings { CaptureMode = CaptureMode.SelectWindow });
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task WindowCaptureUsesConfiguredSaveAndEditorActions()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "Aprint.Tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var workflow = new CaptureWorkflow(_ => new Bitmap(30, 40), selector => ShowWindowSelection(selector, activate: false));
+            var settings = new AppSettings
+            {
+                CaptureMode = CaptureMode.SelectWindow,
+                CaptureAction = CaptureAction.SaveToDiskOnly,
+                SaveFolder = folder,
+            };
+            using (var saved = await workflow.ExecuteAsync(settings))
+            {
+                Assert.NotNull(saved);
+                Assert.True(File.Exists(saved.SavedFilePath));
+            }
+            settings.OpenEditorAfterCapture = true;
+            using var editor = await workflow.ExecuteAsync(settings);
+            Assert.NotNull(editor);
+            Assert.True(editor.OpenEditor);
+            Assert.Null(editor.SavedFilePath);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task RegionToolbarWindowSelectionUsesDocumentRouting()
+    {
+        var workflow = new CaptureWorkflow(_ => new Bitmap(30, 40), selector => ShowWindowSelection(selector, activate: true));
+        using var result = await workflow.ExecuteAsync(new AppSettings { CaptureMode = CaptureMode.SelectArea }, documentSessionActive: true);
+        Assert.NotNull(result);
+        Assert.True(result.SendToDocument);
+        Assert.Equal(new Size(3, 4), result.Bitmap.Size);
+    }
+
+    private static DialogResult ShowWindowSelection(RegionSelectorForm selector, bool activate)
+    {
+        Exception? error = null;
+        var virtualBounds = SystemInformation.VirtualScreen;
+        var window = new CaptureWindow(new IntPtr(123), 1, 2);
+        selector.FindWindowAt = (_, _) => new WindowHit(window, new Rectangle(virtualBounds.X + 5, virtualBounds.Y + 5, 20, 20));
+        selector.CaptureWindow = selected =>
+        {
+            Assert.Equal(window, selected);
+            return new Bitmap(3, 4);
+        };
+        selector.Shown += (_, _) =>
+        {
+            try
+            {
+                var bar = (ToolStrip)typeof(RegionSelectorForm)
+                    .GetField("_screenSelectionBar", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(selector)!;
+                var button = Assert.Single(bar.Items.OfType<ToolStripButton>(), item =>
+                    item.Text == AppLocalization.Translate("Settings.CaptureSelectWindow"));
+                Assert.NotNull(button.Image);
+                if (activate)
+                {
+                    Assert.False(button.Checked);
+                    button.PerformClick();
+                    Assert.True(button.Checked);
+                    button.PerformClick();
+                    Assert.False(button.Checked);
+                    button.PerformClick();
+                }
+                Assert.True(button.Checked);
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var mouse = new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0);
+                typeof(RegionSelectorForm).GetMethod("OnMouseMove", flags)!.Invoke(selector, [mouse]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!.Invoke(selector, [mouse]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!.Invoke(selector, [mouse]);
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+                selector.Close();
+            }
+        };
+        var result = selector.ShowDialog();
+        if (error is not null)
+        {
+            throw error;
+        }
+        return result;
+    }
+
     [Fact]
     public async Task DelayedCaptureWaitsAndSavesUsingConfiguredAction()
     {

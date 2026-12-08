@@ -232,4 +232,7 @@
   <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>自定义：{0} 秒</value></data>
   <data name="Tray.DelaySaveError" xml:space="preserve"><value>无法保存截图延迟</value></data>
+  <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>选择窗口</value></data>
+  <data name="Capture.Window.Title" xml:space="preserve"><value>选择窗口</value></data>
+  <data name="Capture.Window.Unavailable" xml:space="preserve"><value>窗口不可用或无法捕获。请选择其他窗口或重试。</value></data>
 </root>

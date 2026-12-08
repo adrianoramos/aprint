@@ -288,6 +288,14 @@ public sealed class RegionSelectorForm : Form
     private readonly List<Rectangle> _circles = [];
     private readonly ToolStrip _screenSelectionBar;
     private readonly ToolStrip _actionBar;
+    private bool _windowSelectionMode;
+    private bool _windowMouseDown;
+    private WindowHit? _hoveredWindow;
+    private WindowHit? _pressedWindow;
+    private Bitmap? _windowBitmap;
+    internal Func<Point, IntPtr, WindowHit?> FindWindowAt = WindowCaptureService.FindAt;
+    internal Func<CaptureWindow, Bitmap> CaptureWindow = WindowCaptureService.Capture;
+    internal Action WindowUnavailable;
     private ActionBarRenderer? _actionBarRenderer;
     private readonly EditHistory _editHistory;
     private ToolStripButton? _undoButton;
@@ -429,13 +437,15 @@ public sealed class RegionSelectorForm : Form
 
     public EditTool LastUsedTool { get; private set; } = EditTool.Freehand;
 
-    public RegionSelectorForm(Bitmap background, OutsideCaptureClickAction outsideCaptureClickAction = OutsideCaptureClickAction.SelectNewArea, MaskMode maskMode = MaskMode.Pixelate, int maskPixelSize = 6, int lineColorArgb = -65536, int highlightWidth = 18, int? fillColorArgb = null, string textFontFamily = "Segoe UI", float textFontSize = 12F, FontStyle textFontStyle = FontStyle.Regular, int textColorArgb = -65536, bool showToolLabels = true, EditTool lastCaptureTool = EditTool.Freehand, int highlightColorArgb = -256, int maskColorArgb = -65536, int counterSize = ImageEditingService.CounterMarkerDiameter, int counterTextColorArgb = -65536, int counterCircleColorArgb = -65536, int lineWidth = ImageEditingService.AnnotationPenWidth, bool documentSessionActive = false)
+    public RegionSelectorForm(Bitmap background, OutsideCaptureClickAction outsideCaptureClickAction = OutsideCaptureClickAction.SelectNewArea, MaskMode maskMode = MaskMode.Pixelate, int maskPixelSize = 6, int lineColorArgb = -65536, int highlightWidth = 18, int? fillColorArgb = null, string textFontFamily = "Segoe UI", float textFontSize = 12F, FontStyle textFontStyle = FontStyle.Regular, int textColorArgb = -65536, bool showToolLabels = true, EditTool lastCaptureTool = EditTool.Freehand, int highlightColorArgb = -256, int maskColorArgb = -65536, int counterSize = ImageEditingService.CounterMarkerDiameter, int counterTextColorArgb = -65536, int counterCircleColorArgb = -65536, int lineWidth = ImageEditingService.AnnotationPenWidth, bool documentSessionActive = false, bool selectWindowInitially = false)
     {
         _background = background;
+        WindowUnavailable = ShowWindowUnavailable;
         _screenUnderCursorAtStart = Screen.FromPoint(Cursor.Position).Bounds;
         _editHistory = new EditHistory(_background, _nextCounterValue);
         _outsideCaptureClickAction = outsideCaptureClickAction;
         _documentSessionActive = documentSessionActive;
+        _windowSelectionMode = selectWindowInitially;
         _maskMode = maskMode;
         _maskPixelSize = Math.Clamp(maskPixelSize, 4, 32);
         _lineColor = Color.FromArgb(lineColorArgb);
@@ -496,6 +506,24 @@ public sealed class RegionSelectorForm : Form
         _actionBar.Visible = false;
     }
 
+    protected override void OnShown(EventArgs e)
+    {
+        if (_windowSelectionMode && !_screenSelectionBar.Bounds.Contains(PointToClient(Cursor.Position)))
+        {
+            SetHoveredWindow(FindWindowAt(Cursor.Position, Handle));
+        }
+        base.OnShown(e);
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_windowSelectionMode && !_windowMouseDown)
+        {
+            SetHoveredWindow(null);
+        }
+    }
+
     protected override void WndProc(ref Message message)
     {
         if (message.Msg != 0x000F || message.WParam != IntPtr.Zero)
@@ -539,6 +567,9 @@ public sealed class RegionSelectorForm : Form
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        var highlight = _windowSelectionMode && _hoveredWindow is { } hit
+            ? ScreenToOverlayBounds(hit.Bounds)
+            : _selection;
         using var clip = e.Graphics.Clip;
         clip.Intersect(e.ClipRectangle);
         if (_paintUpdateRegion is not null)
@@ -558,9 +589,9 @@ public sealed class RegionSelectorForm : Form
 
             e.Graphics.DrawImage(_background, bounds, bounds, GraphicsUnit.Pixel);
             using var outsideSelection = new Region(bounds);
-            if (_selection.Width > 0 && _selection.Height > 0)
+            if (highlight.Width > 0 && highlight.Height > 0)
             {
-                outsideSelection.Exclude(_selection);
+                outsideSelection.Exclude(highlight);
             }
 
             var state = e.Graphics.Save();
@@ -575,7 +606,11 @@ public sealed class RegionSelectorForm : Form
             }
         }
 
-        if (_selection is { Width: > 0, Height: > 0 })
+        if (_windowSelectionMode && highlight is { Width: > 0, Height: > 0 })
+        {
+            e.Graphics.DrawRectangle(_borderPen, highlight);
+        }
+        else if (_selection is { Width: > 0, Height: > 0 })
         {
             DrawFreehandStrokes(e.Graphics);
             DrawHighlightStrokes(e.Graphics);
@@ -613,6 +648,17 @@ public sealed class RegionSelectorForm : Form
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
+        if (_windowSelectionMode)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                _pressedWindow = _hoveredWindow;
+                _windowMouseDown = true;
+                Capture = true;
+            }
+            return;
+        }
+
         if (_isAutomaticMaskSelectionActive)
         {
             if (e.Button != MouseButtons.Left || !_isAutomaticMaskDetectionReady || !_selection.Contains(e.Location))
@@ -799,6 +845,15 @@ public sealed class RegionSelectorForm : Form
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
+        if (_windowSelectionMode)
+        {
+            var virtualBounds = SystemInformation.VirtualScreen;
+            var screenPoint = new Point(e.X + virtualBounds.X, e.Y + virtualBounds.Y);
+            SetHoveredWindow(FindWindowAt(screenPoint, Handle));
+            Cursor = Cursors.Cross;
+            return;
+        }
+
         if (_isAutomaticMaskSelectionActive)
         {
             Cursor = _selection.Contains(e.Location) ? Cursors.Cross : Cursors.Default;
@@ -936,6 +991,18 @@ public sealed class RegionSelectorForm : Form
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
+        if (_windowSelectionMode)
+        {
+            if (e.Button == MouseButtons.Left && _windowMouseDown)
+            {
+                _windowMouseDown = false;
+                Capture = false;
+                CaptureHoveredWindow(e.Location, _pressedWindow);
+                _pressedWindow = null;
+            }
+            return;
+        }
+
         if (_isAutomaticMaskSelectionActive)
         {
             if (e.Button == MouseButtons.Left && _isDrawingAutomaticMaskRegion)
@@ -1263,6 +1330,7 @@ public sealed class RegionSelectorForm : Form
         {
             CancelAutomaticMaskDetection();
             _overlayBrush.Dispose();
+            _windowBitmap?.Dispose();
             _borderPen.Dispose();
             _handleBrush.Dispose();
             _editHistory.Dispose();
@@ -1317,6 +1385,24 @@ public sealed class RegionSelectorForm : Form
         fullScreenButton.ImageScaling = ToolStripItemImageScaling.None;
         fullScreenButton.Click += (_, _) => CompleteScreenSelection(new Rectangle(Point.Empty, _background.Size));
         toolStrip.Items.Add(fullScreenButton);
+
+        var windowLabel = AppLocalization.Translate("Settings.CaptureSelectWindow");
+        var windowButton = CreateScreenSelectionButton(windowLabel);
+        windowButton.ToolTipText = AppLocalization.Translate("Capture.Window.Title");
+        windowButton.Image = LoadActionIcon("capturewindow.png", Color.FromArgb(45, 49, 54));
+        windowButton.ImageAlign = ContentAlignment.MiddleCenter;
+        windowButton.TextImageRelation = TextImageRelation.ImageBeforeText;
+        windowButton.ImageScaling = ToolStripItemImageScaling.None;
+        windowButton.Checked = _windowSelectionMode;
+        windowButton.Click += (_, _) =>
+        {
+            _windowSelectionMode = !_windowSelectionMode;
+            windowButton.Checked = _windowSelectionMode;
+            SetHoveredWindow(null);
+            Cursor = _windowSelectionMode ? Cursors.Cross : Cursors.Default;
+            Invalidate();
+        };
+        toolStrip.Items.Add(windowButton);
 
         if (screens.Length > 1)
         {
@@ -1399,6 +1485,66 @@ public sealed class RegionSelectorForm : Form
         {
             CompleteSelection(selectedRegion, RegionSelectionAction.Capture);
         }
+    }
+
+    private static Rectangle ScreenToOverlayBounds(Rectangle bounds)
+    {
+        var virtualBounds = SystemInformation.VirtualScreen;
+        bounds.Offset(-virtualBounds.X, -virtualBounds.Y);
+        return bounds;
+    }
+
+    private void SetHoveredWindow(WindowHit? hit)
+    {
+        if (Equals(_hoveredWindow, hit))
+        {
+            return;
+        }
+        var oldBounds = _hoveredWindow is null ? Rectangle.Empty : ScreenToOverlayBounds(_hoveredWindow.Bounds);
+        var newBounds = hit is null ? Rectangle.Empty : ScreenToOverlayBounds(hit.Bounds);
+        _hoveredWindow = hit;
+        using var dirty = CreateSelectionDirtyRegion(oldBounds, newBounds);
+        Invalidate(dirty);
+    }
+
+    private void CaptureHoveredWindow(Point location, WindowHit? pressed)
+    {
+        var virtualBounds = SystemInformation.VirtualScreen;
+        var screenPoint = new Point(location.X + virtualBounds.X, location.Y + virtualBounds.Y);
+        var current = FindWindowAt(screenPoint, Handle);
+        if (pressed is null || current is null ||
+            current.Window.Handle != pressed.Window.Handle ||
+            current.Window.ProcessId != pressed.Window.ProcessId ||
+            current.Window.ThreadId != pressed.Window.ThreadId ||
+            current.Bounds != pressed.Bounds)
+        {
+            WindowUnavailable();
+            SetHoveredWindow(current);
+            return;
+        }
+
+        try
+        {
+            _windowBitmap = CaptureWindow(current.Window);
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+        catch (WindowCaptureException)
+        {
+            WindowUnavailable();
+            SetHoveredWindow(null);
+        }
+    }
+
+    private void ShowWindowUnavailable() =>
+        MessageBox.Show(this, AppLocalization.Translate("Capture.Window.Unavailable"),
+            AppLocalization.Translate("Capture.Window.Title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+    internal Bitmap? TakeWindowBitmap()
+    {
+        var bitmap = _windowBitmap;
+        _windowBitmap = null;
+        return bitmap;
     }
 
     private ToolStrip CreateActionBar()

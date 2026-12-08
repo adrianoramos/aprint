@@ -232,4 +232,7 @@
   <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} segundos</value></data>
   <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>Personalizado: {0} s</value></data>
   <data name="Tray.DelaySaveError" xml:space="preserve"><value>No se pudo guardar el retraso de captura</value></data>
+  <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>Seleccionar ventana</value></data>
+  <data name="Capture.Window.Title" xml:space="preserve"><value>Seleccionar ventana</value></data>
+  <data name="Capture.Window.Unavailable" xml:space="preserve"><value>La ventana no está disponible o no se puede capturar. Seleccione otra ventana o vuelva a intentarlo.</value></data>
 </root>

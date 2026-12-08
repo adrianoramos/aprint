@@ -9,6 +9,71 @@ namespace Aprint.Tests.Capture;
 public sealed class RegionSelectorFormTests
 {
     [Fact]
+    public void WindowModeHighlightsTheWindowUnderThePointerAndClearsPreviousHighlight()
+    {
+        using var background = new Bitmap(100, 100);
+        using (var graphics = Graphics.FromImage(background))
+        {
+            graphics.Clear(Color.White);
+        }
+        using var selector = new RegionSelectorForm(background, selectWindowInitially: true);
+        var virtualBounds = SystemInformation.VirtualScreen;
+        var window = new CaptureWindow(new IntPtr(123), 1, 2);
+        selector.FindWindowAt = (point, _) => point.X < virtualBounds.X + 50
+            ? new WindowHit(window, new Rectangle(virtualBounds.X + 10, virtualBounds.Y + 10, 25, 25))
+            : new WindowHit(window, new Rectangle(virtualBounds.X + 60, virtualBounds.Y + 10, 25, 25));
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var move = typeof(RegionSelectorForm).GetMethod("OnMouseMove", flags)!;
+        var paint = typeof(RegionSelectorForm).GetMethod("OnPaint", flags)!;
+        using var rendered = new Bitmap(100, 100);
+        using var canvas = Graphics.FromImage(rendered);
+
+        move.Invoke(selector, [new MouseEventArgs(MouseButtons.None, 0, 20, 20, 0)]);
+        paint.Invoke(selector, [new PaintEventArgs(canvas, new Rectangle(0, 0, 100, 100))]);
+        Assert.Equal(Color.White.ToArgb(), rendered.GetPixel(20, 20).ToArgb());
+        Assert.True(rendered.GetPixel(70, 20).R < 200);
+
+        move.Invoke(selector, [new MouseEventArgs(MouseButtons.None, 0, 70, 20, 0)]);
+        paint.Invoke(selector, [new PaintEventArgs(canvas, new Rectangle(0, 0, 100, 100))]);
+        Assert.True(rendered.GetPixel(20, 20).R < 200);
+        Assert.Equal(Color.White.ToArgb(), rendered.GetPixel(70, 20).ToArgb());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WindowSelectionReportsUnavailableAndAllowsRetry(bool disappearsBeforeClick)
+    {
+        using var background = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(background, selectWindowInitially: true);
+        var virtualBounds = SystemInformation.VirtualScreen;
+        var window = new CaptureWindow(new IntPtr(123), 1, 2);
+        var hit = new WindowHit(window, new Rectangle(virtualBounds.X + 10, virtualBounds.Y + 10, 25, 25));
+        var available = true;
+        selector.FindWindowAt = (_, _) => available ? hit : null;
+        var captureAttempts = 0;
+        selector.CaptureWindow = _ =>
+        {
+            captureAttempts++;
+            throw new WindowCaptureException();
+        };
+        var failures = 0;
+        selector.WindowUnavailable = () => failures++;
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var mouse = new MouseEventArgs(MouseButtons.Left, 1, 20, 20, 0);
+        typeof(RegionSelectorForm).GetMethod("OnMouseMove", flags)!.Invoke(selector, [mouse]);
+        typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!.Invoke(selector, [mouse]);
+        available = !disappearsBeforeClick;
+        typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!.Invoke(selector, [mouse]);
+
+        Assert.Equal(1, failures);
+        Assert.Equal(disappearsBeforeClick ? 0 : 1, captureAttempts);
+        Assert.True(selector.Visible);
+        Assert.Null(selector.TakeWindowBitmap());
+    }
+
+    [Fact]
     public void ActiveDocumentSessionUsesDocumentSessionCaptureIcon()
     {
         using var background = new Bitmap(140, 100);
@@ -449,7 +514,7 @@ public sealed class RegionSelectorFormTests
             1);
         Assert.Equal(cursorScreenBounds.Top - virtualBounds.Top + 12, screenSelectionBar.Top);
         var hasMultipleScreens = Screen.AllScreens.Length > 1;
-        Assert.Equal(hasMultipleScreens ? Screen.AllScreens.Length + 1 : 1, buttons.Length);
+        Assert.Equal(hasMultipleScreens ? Screen.AllScreens.Length + 2 : 2, buttons.Length);
         var fullScreenButton = Assert.Single(buttons, button => button.Text == AppLocalization.Translate("Capture.Region.FullScreen"));
         Assert.NotNull(fullScreenButton.Image);
         Assert.Equal(ToolStripItemDisplayStyle.ImageAndText, fullScreenButton.DisplayStyle);
@@ -489,7 +554,7 @@ public sealed class RegionSelectorFormTests
             .GetValue(selector)!;
         if (Screen.AllScreens.Length == 1)
         {
-            Assert.Single(screenSelectionBar.Items.OfType<ToolStripButton>());
+            Assert.Equal(2, screenSelectionBar.Items.OfType<ToolStripButton>().Count());
             return;
         }
         var cursorScreenBounds = (Rectangle)typeof(RegionSelectorForm)
@@ -541,7 +606,7 @@ public sealed class RegionSelectorFormTests
         using var screenSelectionBar = (ToolStrip)typeof(RegionSelectorForm)
             .GetMethod("CreateScreenSelectionBar", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(selector, new object[] { screens })!;
-        var expectedLabels = new List<string> { AppLocalization.Translate("Capture.Region.FullScreen") };
+        var expectedLabels = new List<string> { AppLocalization.Translate("Capture.Region.FullScreen"), AppLocalization.Translate("Settings.CaptureSelectWindow") };
         if (screenCount > 1)
         {
             expectedLabels.Add(AppLocalization.Translate("Capture.Region.CurrentScreen"));
@@ -551,7 +616,7 @@ public sealed class RegionSelectorFormTests
         }
 
         var buttons = screenSelectionBar.Items.OfType<ToolStripButton>().ToArray();
-        var expectedTooltips = new List<string> { AppLocalization.Translate("Capture.Region.FullScreenTooltip") };
+        var expectedTooltips = new List<string> { AppLocalization.Translate("Capture.Region.FullScreenTooltip"), AppLocalization.Translate("Capture.Window.Title") };
         if (screenCount > 1)
         {
             expectedTooltips.Add(AppLocalization.Translate("Capture.Region.CurrentScreenTooltip"));
@@ -561,7 +626,7 @@ public sealed class RegionSelectorFormTests
         }
         Assert.Equal(expectedTooltips, buttons.Select(button => button.ToolTipText));
         Assert.Equal(expectedLabels, buttons.Select(button => button.AccessibleName));
-        var expectedTexts = expectedLabels.Take(2).Concat(Enumerable.Range(1, screenCount)
+        var expectedTexts = expectedLabels.Take(screenCount > 1 ? 3 : 2).Concat(Enumerable.Range(1, screenCount)
             .Where(index => screenCount > 1 && index != currentScreenIndex + 1)
             .Select(index => showToolLabels ? $"{AppLocalization.Translate("Capture.Region.Screen")} {index}" : $"{index}"));
         Assert.Equal(expectedTexts, buttons.Select(button => button.Text));
@@ -570,9 +635,9 @@ public sealed class RegionSelectorFormTests
         {
             var button = buttons[index];
             Assert.True(button.AutoSize);
-            Assert.Equal(index >= 2 ? new Padding(3, 3, 3, 3) : new Padding(8, 3, 8, 3), button.Padding);
+            Assert.Equal(index >= 3 ? new Padding(3, 3, 3, 3) : new Padding(8, 3, 8, 3), button.Padding);
             Assert.NotNull(button.Image);
-            Assert.Equal(showToolLabels || index >= 2 ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Image, button.DisplayStyle);
+            Assert.Equal(showToolLabels || index >= 3 ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Image, button.DisplayStyle);
             Assert.Equal(ContentAlignment.MiddleCenter, button.ImageAlign);
             Assert.Equal(ContentAlignment.MiddleCenter, button.TextAlign);
             Assert.Equal(TextImageRelation.ImageBeforeText, button.TextImageRelation);
@@ -592,7 +657,7 @@ public sealed class RegionSelectorFormTests
             .GetValue(selector)!;
         if (Screen.AllScreens.Length == 1)
         {
-            Assert.Single(screenSelectionBar.Items.OfType<ToolStripButton>());
+            Assert.Equal(2, screenSelectionBar.Items.OfType<ToolStripButton>().Count());
             return;
         }
         var currentScreenButton = screenSelectionBar.Items
@@ -633,7 +698,7 @@ public sealed class RegionSelectorFormTests
                 .GetMethod("CreateScreenSelectionBar", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .Invoke(selector, new object[] { screens })!;
 
-            Assert.Equal(new[] { fullScreenTooltip, currentScreenTooltip, numberedScreenTooltip },
+            Assert.Equal(new[] { fullScreenTooltip, AppLocalization.Translate("Capture.Window.Title"), currentScreenTooltip, numberedScreenTooltip },
                 bar.Items.OfType<ToolStripButton>().Select(button => button.ToolTipText));
         }
         finally
@@ -666,7 +731,7 @@ public sealed class RegionSelectorFormTests
         using var rendered = new Bitmap(bar.Width, bar.Height);
         bar.DrawToBitmap(rendered, new Rectangle(Point.Empty, rendered.Size));
 
-        foreach (var button in bar.Items.OfType<ToolStripButton>().Skip(2))
+        foreach (var button in bar.Items.OfType<ToolStripButton>().Skip(3))
         {
             Assert.True(imageBounds.ContainsKey(button));
             Assert.True(textBounds.ContainsKey(button));

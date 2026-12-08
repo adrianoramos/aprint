@@ -225,6 +225,7 @@ public sealed partial class SettingsForm : Form
             AppLocalization.Translate("Settings.CaptureAllScreens"),
             AppLocalization.Translate("Settings.CaptureCursorScreen"),
             AppLocalization.Translate("Settings.CaptureSelectArea"),
+            AppLocalization.Translate("Settings.CaptureSelectWindow"),
         });
         cmbCaptureMode.SelectedIndex = (int)_workingSettings.CaptureMode;
         numCaptureDelay.Value = Math.Clamp(_workingSettings.CaptureDelaySeconds, 0, AppSettings.MaximumCaptureDelaySeconds);
