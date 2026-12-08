@@ -224,4 +224,12 @@
   <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>最大化窗口</value></data>
   <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>最小化窗口</value></data>
   <data name="Settings.CopyAndSave" xml:space="preserve"><value>复制并保存到磁盘</value></data>
+  <data name="Settings.CaptureDelay" xml:space="preserve"><value>截图延迟（秒）：</value></data>
+  <data name="Capture.CountdownTitle" xml:space="preserve"><value>截图倒计时</value></data>
+  <data name="Capture.CountdownRemaining" xml:space="preserve"><value>将在 {0} 秒后截图</value></data>
+  <data name="Tray.CaptureDelay" xml:space="preserve"><value>截图延迟</value></data>
+  <data name="Tray.NoCaptureDelay" xml:space="preserve"><value>无截图延迟</value></data>
+  <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>自定义：{0} 秒</value></data>
+  <data name="Tray.DelaySaveError" xml:space="preserve"><value>无法保存截图延迟</value></data>
 </root>

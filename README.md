@@ -37,6 +37,8 @@ Under **Settings > Capture**, choose a mode:
 
 When selecting a region, drag to define the rectangle. You can choose what happens when you click outside the selection: start a new selection, exit capture mode, or ignore the click. Press `Esc` to cancel.
 
+Set **Capture delay** under **Settings > Capture** to 0–60 seconds (0 captures immediately), or use **Capture delay** in the tray menu to choose no delay or a preset of 3, 5, 10, 15, 30, or 60 seconds. Both change the same saved setting; a custom value remains visible in the menu. A change during a countdown applies to subsequent captures. During the countdown, use **Cancel**, close the countdown window, or press the capture shortcut again to cancel; other capture requests are ignored. No image is captured on cancellation. The countdown closes before the screen is captured, and the selected mode and post-capture actions apply as usual.
+
 ## Annotate While Capturing
 
 Once a region is selected, use the floating toolbar to mark it before completing the capture. Select a tool and drag over the region; open its dropdown to adjust the options. This workflow includes freehand drawing, lines, arrows, rectangles, circles, counters, text, highlighting, and masks. Rectangles and circles can be filled. Color, stroke width, size, and text settings are shared with the editor.

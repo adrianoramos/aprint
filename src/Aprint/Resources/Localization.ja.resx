@@ -224,4 +224,12 @@
   <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>最大化したウィンドウ</value></data>
   <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>最小化したウィンドウ</value></data>
   <data name="Settings.CopyAndSave" xml:space="preserve"><value>コピーしてディスクに保存</value></data>
+  <data name="Settings.CaptureDelay" xml:space="preserve"><value>キャプチャの遅延（秒）:</value></data>
+  <data name="Capture.CountdownTitle" xml:space="preserve"><value>キャプチャのカウントダウン</value></data>
+  <data name="Capture.CountdownRemaining" xml:space="preserve"><value>{0} 秒後にキャプチャ</value></data>
+  <data name="Tray.CaptureDelay" xml:space="preserve"><value>キャプチャの遅延</value></data>
+  <data name="Tray.NoCaptureDelay" xml:space="preserve"><value>遅延なしでキャプチャ</value></data>
+  <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>カスタム: {0} 秒</value></data>
+  <data name="Tray.DelaySaveError" xml:space="preserve"><value>キャプチャの遅延を保存できませんでした</value></data>
 </root>

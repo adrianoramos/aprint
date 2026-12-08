@@ -224,4 +224,12 @@
   <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>Maximiertes Fenster</value></data>
   <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>Minimiertes Fenster</value></data>
   <data name="Settings.CopyAndSave" xml:space="preserve"><value>Kopieren und auf dem Datenträger speichern</value></data>
+  <data name="Settings.CaptureDelay" xml:space="preserve"><value>Aufnahmeverzögerung (Sekunden):</value></data>
+  <data name="Capture.CountdownTitle" xml:space="preserve"><value>Countdown zur Aufnahme</value></data>
+  <data name="Capture.CountdownRemaining" xml:space="preserve"><value>Aufnahme in {0} s</value></data>
+  <data name="Tray.CaptureDelay" xml:space="preserve"><value>Aufnahmeverzögerung</value></data>
+  <data name="Tray.NoCaptureDelay" xml:space="preserve"><value>Keine Aufnahmeverzögerung</value></data>
+  <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} Sekunden</value></data>
+  <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>Benutzerdefiniert: {0} s</value></data>
+  <data name="Tray.DelaySaveError" xml:space="preserve"><value>Aufnahmeverzögerung konnte nicht gespeichert werden</value></data>
 </root>

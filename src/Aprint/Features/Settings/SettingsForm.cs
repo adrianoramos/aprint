@@ -36,6 +36,7 @@ public sealed partial class SettingsForm : Form
             DefaultScreenshotFormat = ScreenshotFileFormats.Normalize(currentSettings.DefaultScreenshotFormat),
             NotificationClickAction = currentSettings.NotificationClickAction,
             CaptureMode = currentSettings.CaptureMode,
+            CaptureDelaySeconds = currentSettings.CaptureDelaySeconds,
             OutsideCaptureClickAction = currentSettings.OutsideCaptureClickAction,
             OpenEditorAfterCapture = currentSettings.OpenEditorAfterCapture,
             PlaySoundOnCapture = currentSettings.PlaySoundOnCapture,
@@ -150,6 +151,11 @@ public sealed partial class SettingsForm : Form
         cmbOutsideCaptureClickAction.Enabled = cmbCaptureMode.SelectedIndex == (int)CaptureMode.SelectArea;
     }
 
+    internal void UpdateCaptureDelay(int seconds)
+    {
+        numCaptureDelay.Value = seconds;
+    }
+
     private void LoadValuesIntoControls()
     {
         txtDocumentTemplatePath.Text = _workingSettings.DocumentTemplatePath;
@@ -221,6 +227,7 @@ public sealed partial class SettingsForm : Form
             AppLocalization.Translate("Settings.CaptureSelectArea"),
         });
         cmbCaptureMode.SelectedIndex = (int)_workingSettings.CaptureMode;
+        numCaptureDelay.Value = Math.Clamp(_workingSettings.CaptureDelaySeconds, 0, AppSettings.MaximumCaptureDelaySeconds);
 
         cmbCaptureAction.Items.Clear();
         cmbCaptureAction.Items.AddRange(new object[]
@@ -322,6 +329,7 @@ public sealed partial class SettingsForm : Form
         lblEndSessionHotkey.Text = AppLocalization.Translate("Settings.EndSessionHotkeyLabel");
         tabCapture.Text = AppLocalization.Translate("Settings.CaptureGroup");
         lblCaptureMode.Text = AppLocalization.Translate("Settings.CaptureModeLabel");
+        lblCaptureDelay.Text = AppLocalization.Translate("Settings.CaptureDelay");
         lblCaptureAction.Text = AppLocalization.Translate("Settings.ActionGroup");
         lblOutsideCaptureClickAction.Text = AppLocalization.Translate("Settings.OutsideCaptureClickActionLabel");
         lblSavePath.Text = AppLocalization.Translate("Settings.SavePathLabel");
@@ -606,6 +614,7 @@ public sealed partial class SettingsForm : Form
             _workingSettings.HotkeyWin = false;
         }
         _workingSettings.CaptureMode = (CaptureMode)Math.Max(cmbCaptureMode.SelectedIndex, 0);
+        _workingSettings.CaptureDelaySeconds = (int)numCaptureDelay.Value;
         _workingSettings.OutsideCaptureClickAction = (OutsideCaptureClickAction)Math.Max(cmbOutsideCaptureClickAction.SelectedIndex, 0);
 
         SettingsSaved?.Invoke(_workingSettings);

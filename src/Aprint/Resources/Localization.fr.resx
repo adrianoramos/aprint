@@ -224,4 +224,12 @@
   <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>Fenêtre agrandie</value></data>
   <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>Fenêtre réduite</value></data>
   <data name="Settings.CopyAndSave" xml:space="preserve"><value>Copier et enregistrer sur le disque</value></data>
+  <data name="Settings.CaptureDelay" xml:space="preserve"><value>Délai de capture (secondes) :</value></data>
+  <data name="Capture.CountdownTitle" xml:space="preserve"><value>Compte à rebours de capture</value></data>
+  <data name="Capture.CountdownRemaining" xml:space="preserve"><value>Capture dans {0} s</value></data>
+  <data name="Tray.CaptureDelay" xml:space="preserve"><value>Délai de capture</value></data>
+  <data name="Tray.NoCaptureDelay" xml:space="preserve"><value>Capture sans délai</value></data>
+  <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} secondes</value></data>
+  <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>Personnalisé : {0} s</value></data>
+  <data name="Tray.DelaySaveError" xml:space="preserve"><value>Impossible d’enregistrer le délai de capture</value></data>
 </root>

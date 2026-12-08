@@ -36,6 +36,8 @@ public sealed class HotkeySettings
 
 public sealed class AppSettings
 {
+    public const int MaximumCaptureDelaySeconds = 60;
+
     public string SaveFolder { get; set; } = GetDefaultSaveFolder();
 
     public bool ShowNotificationAfterCapture { get; set; } = true;
@@ -47,6 +49,8 @@ public sealed class AppSettings
     public NotificationClickAction NotificationClickAction { get; set; } = NotificationClickAction.OpenEditor;
 
     public CaptureMode CaptureMode { get; set; } = CaptureMode.SelectArea;
+
+    public int CaptureDelaySeconds { get; set; }
 
     public OutsideCaptureClickAction OutsideCaptureClickAction { get; set; } = OutsideCaptureClickAction.SelectNewArea;
 

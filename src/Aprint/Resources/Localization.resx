@@ -717,4 +717,12 @@
   <data name="Settings.CopyAndSave" xml:space="preserve">
     <value>Copiar e salvar em disco</value>
   </data>
+  <data name="Settings.CaptureDelay" xml:space="preserve"><value>Atraso antes da captura (segundos):</value></data>
+  <data name="Capture.CountdownTitle" xml:space="preserve"><value>Contagem para captura</value></data>
+  <data name="Capture.CountdownRemaining" xml:space="preserve"><value>Captura em {0} s</value></data>
+  <data name="Tray.CaptureDelay" xml:space="preserve"><value>Atraso na captura</value></data>
+  <data name="Tray.NoCaptureDelay" xml:space="preserve"><value>Sem atraso na captura</value></data>
+  <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} segundos</value></data>
+  <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>Personalizado: {0} s</value></data>
+  <data name="Tray.DelaySaveError" xml:space="preserve"><value>Não foi possível salvar o atraso de captura</value></data>
 </root>

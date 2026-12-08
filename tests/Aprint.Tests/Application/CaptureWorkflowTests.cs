@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Diagnostics;
 using Aprint.Application;
 using Aprint.Features.Capture;
 using Aprint.Features.Editor;
@@ -8,6 +9,124 @@ namespace Aprint.Tests.Application;
 
 public sealed class CaptureWorkflowTests
 {
+    [Fact]
+    public async Task DelayedCaptureWaitsAndSavesUsingConfiguredAction()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "Aprint.Tests", Guid.NewGuid().ToString("N"));
+        var timer = Stopwatch.StartNew();
+        long capturedAt = -1;
+        var workflow = new CaptureWorkflow(mode =>
+        {
+            Assert.Equal(CaptureMode.ScreenWithCursor, mode);
+            capturedAt = timer.ElapsedMilliseconds;
+            return new Bitmap(2, 2);
+        });
+        try
+        {
+            using var result = await workflow.ExecuteAsync(new AppSettings
+            {
+                CaptureDelaySeconds = 1,
+                CaptureMode = CaptureMode.AllScreens,
+                CaptureAction = CaptureAction.SaveToDiskOnly,
+                SaveFolder = folder,
+            }, captureModeOverride: CaptureMode.ScreenWithCursor);
+
+            Assert.True(capturedAt >= 1000, $"Capture occurred after {capturedAt} ms.");
+            Assert.NotNull(result);
+            Assert.False(result.OpenEditor);
+            Assert.NotNull(result.SavedFilePath);
+            Assert.True(File.Exists(result.SavedFilePath));
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task CancellingCountdownDoesNotCaptureOrPerformPostCaptureActions()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "Aprint.Tests", Guid.NewGuid().ToString("N"));
+        var captureCount = 0;
+        var workflow = new CaptureWorkflow(_ =>
+        {
+            captureCount++;
+            return new Bitmap(2, 2);
+        });
+        using var cancellation = new CancellationTokenSource();
+        var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var capture = workflow.ExecuteAsync(
+            new AppSettings { CaptureDelaySeconds = 5, CaptureAction = CaptureAction.Both, SaveFolder = folder },
+            cancellationToken: cancellation.Token,
+            waitBeforeCapture: async (_, token) =>
+            {
+                waiting.SetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            });
+
+        await waiting.Task;
+        cancellation.Cancel();
+        using var result = await capture;
+
+        Assert.Null(result);
+        Assert.Equal(0, captureCount);
+        Assert.False(Directory.Exists(folder));
+    }
+
+    [Fact]
+    public async Task CancelledTokenPreventsImmediateCapture()
+    {
+        var workflow = new CaptureWorkflow(_ => throw new InvalidOperationException("Capture must not run."));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        using var result = await workflow.ExecuteAsync(new AppSettings(), cancellationToken: cancellation.Token);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task DelayedCaptureKeepsDocumentSessionRouting()
+    {
+        var workflow = new CaptureWorkflow(_ => new Bitmap(2, 2));
+        using var result = await workflow.ExecuteAsync(
+            new AppSettings
+            {
+                CaptureDelaySeconds = 1,
+                CaptureMode = CaptureMode.AllScreens,
+                CaptureAction = CaptureAction.Both,
+                OpenEditorAfterCapture = true,
+            },
+            documentSessionActive: true,
+            waitBeforeCapture: (_, _) => Task.CompletedTask);
+
+        Assert.NotNull(result);
+        Assert.True(result.SendToDocument);
+        Assert.False(result.OpenEditor);
+        Assert.Null(result.SavedFilePath);
+    }
+
+    [Fact]
+    public async Task CancellationAfterWaitStillPreventsCapture()
+    {
+        var workflow = new CaptureWorkflow(_ => throw new InvalidOperationException("Capture must not run."));
+        using var cancellation = new CancellationTokenSource();
+
+        using var result = await workflow.ExecuteAsync(
+            new AppSettings { CaptureDelaySeconds = 1 },
+            cancellationToken: cancellation.Token,
+            waitBeforeCapture: (_, _) =>
+            {
+                cancellation.Cancel();
+                return Task.CompletedTask;
+            });
+
+        Assert.Null(result);
+    }
+
     [Theory]
     [InlineData(CaptureAction.ClipboardOnly, false, false, true, false)]
     [InlineData(CaptureAction.SaveToDiskOnly, false, false, false, true)]

@@ -7,6 +7,80 @@ namespace Aprint.Tests.Settings;
 public sealed class SettingsFormTests
 {
     [Fact]
+    public void CaptureDelayIsEditableWithoutChangingCurrentSettings()
+    {
+        var settings = new AppSettings { CaptureDelaySeconds = 5 };
+        using var form = new SettingsForm(settings);
+        var captureTab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages[2];
+        var delay = Assert.IsType<NumericUpDown>(captureTab.Controls["numCaptureDelay"]);
+        var label = Assert.IsType<Label>(captureTab.Controls["lblCaptureDelay"]);
+
+        Assert.Equal(5, delay.Value);
+        Assert.Equal(0, delay.Minimum);
+        Assert.Equal(AppSettings.MaximumCaptureDelaySeconds, delay.Maximum);
+        var format = captureTab.Controls["cmbDefaultScreenshotFormat"]!;
+        var formatLabel = captureTab.Controls["lblDefaultScreenshotFormat"]!;
+        var previousFormatControl = captureTab.Controls["txtSaveFolder"]!;
+        Assert.Equal(format.Left, label.Left);
+        Assert.Equal(format.Left, delay.Left);
+        Assert.Equal(format.Right, delay.Right);
+        Assert.Equal(format.Top - formatLabel.Top, delay.Top - label.Top);
+        Assert.Equal(formatLabel.Top - previousFormatControl.Bottom, label.Top - format.Bottom);
+        Assert.True(delay.Bottom <= captureTab.ClientSize.Height - 15);
+        delay.Value = 10;
+        Assert.Equal(5, settings.CaptureDelaySeconds);
+    }
+
+    [Fact]
+    public void ExternalDelaySelectionKeepsOtherUnsavedSettings()
+    {
+        var settings = new AppSettings { CaptureDelaySeconds = 5 };
+        using var form = new SettingsForm(settings);
+        var tabs = Assert.Single(form.Controls.OfType<TabControl>());
+        var mode = Assert.IsType<ComboBox>(tabs.TabPages[2].Controls["cmbCaptureMode"]);
+        var delay = Assert.IsType<NumericUpDown>(tabs.TabPages[2].Controls["numCaptureDelay"]);
+        mode.SelectedIndex = (int)CaptureMode.AllScreens;
+        delay.Value = 9;
+
+        form.UpdateCaptureDelay(3);
+
+        Assert.Equal(3, delay.Value);
+        Assert.Equal((int)CaptureMode.AllScreens, mode.SelectedIndex);
+        Assert.Equal(5, settings.CaptureDelaySeconds);
+    }
+
+    [Theory]
+    [InlineData("pt-BR")]
+    [InlineData("en-US")]
+    [InlineData("es")]
+    [InlineData("ja")]
+    [InlineData("de")]
+    [InlineData("fr")]
+    [InlineData("zh-CN")]
+    [InlineData("hi")]
+    public void CaptureDelayLabelFitsInEveryLanguage(string language)
+    {
+        var previousCulture = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            AppLocalization.ApplyCulture(language);
+            using var form = new SettingsForm(new AppSettings());
+            var tab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages[2];
+            tab.PerformLayout();
+            var label = tab.Controls["lblCaptureDelay"]!;
+            var delay = tab.Controls["numCaptureDelay"]!;
+            Assert.True(label.Right <= tab.ClientSize.Width - 15);
+            var formatLabel = tab.Controls["lblDefaultScreenshotFormat"]!;
+            var format = tab.Controls["cmbDefaultScreenshotFormat"]!;
+            Assert.Equal(formatLabel.Bottom - format.Top, label.Bottom - delay.Top);
+        }
+        finally
+        {
+            AppLocalization.ApplyCulture(previousCulture.Name);
+        }
+    }
+
+    [Fact]
     public void JapaneseLanguageIsSelectedFromSavedSettings()
     {
         var previousCulture = System.Globalization.CultureInfo.CurrentUICulture;
@@ -141,7 +215,7 @@ public sealed class SettingsFormTests
         Assert.False(Assert.IsType<CheckBox>(sessionTab.Controls["chkSaveDocumentWithoutPrompt"]).Checked);
         Assert.Contains("chkCloseAllEditorsOnSessionEnd", sessionTab.Controls.Cast<Control>().Select(control => control.Name));
         Assert.Empty(form.Controls.OfType<GroupBox>());
-        Assert.Equal(396, form.ClientSize.Height);
+        Assert.Equal(435, form.ClientSize.Height);
     }
 
     [Theory]
