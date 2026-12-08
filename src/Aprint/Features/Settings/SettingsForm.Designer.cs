@@ -66,6 +66,8 @@ partial class SettingsForm
     private Button btnBrowse = null!;
     private Label lblDefaultScreenshotFormat = null!;
     private ComboBox cmbDefaultScreenshotFormat = null!;
+    private Label lblCaptureDelay = null!;
+    private NumericUpDown numCaptureDelay = null!;
     private Label lblDefaultEditorTool = null!;
 
     protected override void Dispose(bool disposing)
@@ -120,6 +122,8 @@ partial class SettingsForm
         btnBrowse = new Button();
         lblDefaultScreenshotFormat = new Label();
         cmbDefaultScreenshotFormat = new ComboBox();
+        lblCaptureDelay = new Label();
+        numCaptureDelay = new NumericUpDown();
         tabEditor = new TabPage();
         chkOpenEditor = new CheckBox();
         chkCloseEditorOnCopyOrSave = new CheckBox();
@@ -161,7 +165,7 @@ partial class SettingsForm
         tabSettings.Location = new Point(12, 12);
         tabSettings.Name = "tabSettings";
         tabSettings.SelectedIndex = 0;
-        tabSettings.Size = new Size(436, 332);
+        tabSettings.Size = new Size(436, 371);
         tabSettings.TabIndex = 0;
         // 
         // tabGeneral
@@ -177,7 +181,7 @@ partial class SettingsForm
         tabGeneral.Location = new Point(4, 24);
         tabGeneral.Name = "tabGeneral";
         tabGeneral.Padding = new Padding(3);
-        tabGeneral.Size = new Size(428, 304);
+        tabGeneral.Size = new Size(428, 343);
         tabGeneral.TabIndex = 0;
         tabGeneral.Text = "Geral";
         tabGeneral.UseVisualStyleBackColor = true;
@@ -269,7 +273,7 @@ partial class SettingsForm
         tabHotkey.Location = new Point(4, 24);
         tabHotkey.Name = "tabHotkey";
         tabHotkey.Padding = new Padding(3);
-        tabHotkey.Size = new Size(428, 304);
+        tabHotkey.Size = new Size(428, 343);
         tabHotkey.TabIndex = 1;
         tabHotkey.Text = "Atalho";
         tabHotkey.UseVisualStyleBackColor = true;
@@ -429,10 +433,12 @@ partial class SettingsForm
         tabCapture.Controls.Add(btnBrowse);
         tabCapture.Controls.Add(lblDefaultScreenshotFormat);
         tabCapture.Controls.Add(cmbDefaultScreenshotFormat);
+        tabCapture.Controls.Add(lblCaptureDelay);
+        tabCapture.Controls.Add(numCaptureDelay);
         tabCapture.Location = new Point(4, 24);
         tabCapture.Name = "tabCapture";
         tabCapture.Padding = new Padding(3);
-        tabCapture.Size = new Size(428, 304);
+        tabCapture.Size = new Size(428, 343);
         tabCapture.TabIndex = 2;
         tabCapture.Text = "Captura";
         tabCapture.UseVisualStyleBackColor = true;
@@ -533,6 +539,23 @@ partial class SettingsForm
         cmbDefaultScreenshotFormat.Name = "cmbDefaultScreenshotFormat";
         cmbDefaultScreenshotFormat.Size = new Size(398, 23);
         cmbDefaultScreenshotFormat.TabIndex = 16;
+        //
+        // lblCaptureDelay
+        //
+        lblCaptureDelay.AutoSize = true;
+        lblCaptureDelay.Location = new Point(15, 286);
+        lblCaptureDelay.Name = "lblCaptureDelay";
+        lblCaptureDelay.Size = new Size(197, 15);
+        lblCaptureDelay.TabIndex = 17;
+        lblCaptureDelay.Text = "Atraso antes da captura (segundos):";
+        //
+        // numCaptureDelay
+        //
+        numCaptureDelay.Location = new Point(15, 305);
+        numCaptureDelay.Maximum = AppSettings.MaximumCaptureDelaySeconds;
+        numCaptureDelay.Name = "numCaptureDelay";
+        numCaptureDelay.Size = new Size(398, 23);
+        numCaptureDelay.TabIndex = 18;
         // 
         // tabEditor
         // 
@@ -548,7 +571,7 @@ partial class SettingsForm
         tabEditor.Location = new Point(4, 24);
         tabEditor.Name = "tabEditor";
         tabEditor.Padding = new Padding(3);
-        tabEditor.Size = new Size(428, 304);
+        tabEditor.Size = new Size(428, 343);
         tabEditor.TabIndex = 3;
         tabEditor.Text = "Editor";
         tabEditor.UseVisualStyleBackColor = true;
@@ -567,7 +590,7 @@ partial class SettingsForm
         tabSession.Location = new Point(4, 24);
         tabSession.Name = "tabSession";
         tabSession.Padding = new Padding(3);
-        tabSession.Size = new Size(428, 304);
+        tabSession.Size = new Size(428, 343);
         tabSession.TabIndex = 4;
         tabSession.Text = "Sessão";
         tabSession.UseVisualStyleBackColor = true;
@@ -743,7 +766,7 @@ partial class SettingsForm
         // 
         // btnSave
         // 
-        btnSave.Location = new Point(280, 356);
+        btnSave.Location = new Point(280, 395);
         btnSave.Name = "btnSave";
         btnSave.Size = new Size(80, 28);
         btnSave.TabIndex = 23;
@@ -753,7 +776,7 @@ partial class SettingsForm
         // btnCancel
         // 
         btnCancel.DialogResult = DialogResult.Cancel;
-        btnCancel.Location = new Point(368, 356);
+        btnCancel.Location = new Point(368, 395);
         btnCancel.Name = "btnCancel";
         btnCancel.Size = new Size(80, 28);
         btnCancel.TabIndex = 24;
@@ -766,7 +789,7 @@ partial class SettingsForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         CancelButton = btnCancel;
-        ClientSize = new Size(460, 396);
+        ClientSize = new Size(460, 435);
         Controls.Add(tabSettings);
         Controls.Add(btnSave);
         Controls.Add(btnCancel);

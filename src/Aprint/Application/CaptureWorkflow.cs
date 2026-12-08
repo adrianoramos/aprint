@@ -8,19 +8,60 @@ namespace Aprint.Application;
 /// <summary>Executa o fluxo de captura e entrega o resultado pronto para apresentação.</summary>
 public sealed class CaptureWorkflow
 {
+    private readonly Func<CaptureMode, Bitmap> _captureScreen;
+
+    public CaptureWorkflow() : this(ScreenshotService.CaptureScreen)
+    {
+    }
+
+    internal CaptureWorkflow(Func<CaptureMode, Bitmap> captureScreen)
+    {
+        _captureScreen = captureScreen;
+    }
+
     public async Task<CaptureResult?> ExecuteAsync(
         AppSettings settings,
         CaptureMode? captureModeOverride = null,
         Action<Bitmap>? sendToEditor = null,
         Action? settingsChanged = null,
         Func<Bitmap, bool>? sendToEditorWithOwnership = null,
-        bool documentSessionActive = false)
+        bool documentSessionActive = false,
+        CancellationToken cancellationToken = default,
+        Func<int, CancellationToken, Task>? waitBeforeCapture = null)
     {
+        var delay = settings.CaptureDelaySeconds;
+        if (delay is < 0 or > AppSettings.MaximumCaptureDelaySeconds)
+        {
+            throw new ArgumentOutOfRangeException(nameof(settings), "Invalid capture delay.");
+        }
+
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (delay > 0)
+            {
+                if (waitBeforeCapture is null)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(delay), cancellationToken);
+                }
+                else
+                {
+                    await waitBeforeCapture(delay, cancellationToken);
+                }
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
+
         var selectedMode = captureModeOverride ?? settings.CaptureMode;
         var captureMode = selectedMode == CaptureMode.SelectArea
             ? CaptureMode.AllScreens
             : selectedMode;
-        Bitmap? fullBitmap = ScreenshotService.CaptureScreen(captureMode);
+        Bitmap? fullBitmap = _captureScreen(captureMode);
         Bitmap? selectedRegionBitmap = null;
         RegionSelectionAction? regionAction = null;
         var transferFullBitmap = false;

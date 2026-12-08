@@ -21,6 +21,7 @@ public sealed class SettingsStoreTests : IDisposable
             DefaultScreenshotFormat = ScreenshotFileFormat.Jpeg,
             NotificationClickAction = NotificationClickAction.OpenEditor,
             CaptureMode = CaptureMode.SelectArea,
+            CaptureDelaySeconds = 12,
             OutsideCaptureClickAction = OutsideCaptureClickAction.ExitCaptureMode,
             OpenEditorAfterCapture = true,
             PlaySoundOnCapture = true,
@@ -116,9 +117,24 @@ public sealed class SettingsStoreTests : IDisposable
 
         Assert.Equal(MaskMode.Solid, settings.MaskMode);
         Assert.Equal(24, settings.LastMaskPixelSize);
+        Assert.Equal(0, settings.CaptureDelaySeconds);
         Assert.True(settings.CloseEditorAfterDocumentSend);
         Assert.Equal(AppSettings.GetDefaultDocumentOutputFolder(), settings.DocumentOutputFolder);
         Assert.False(settings.SaveDocumentWithoutPrompt);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(61)]
+    public void LoadRejectsOutOfRangeCaptureDelay(int delay)
+    {
+        var filePath = Path.Combine(_testDirectory, "settings.json");
+        Directory.CreateDirectory(_testDirectory);
+        File.WriteAllText(filePath, $"{{\"CaptureDelaySeconds\":{delay}}}");
+
+        var settings = new SettingsStore(filePath).Load();
+
+        Assert.Equal(0, settings.CaptureDelaySeconds);
     }
 
     [Fact]

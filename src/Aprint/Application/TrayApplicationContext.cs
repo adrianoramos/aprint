@@ -21,6 +21,7 @@ public sealed class TrayApplicationContext : ApplicationContext
     private readonly Image _captureNowIcon;
     private readonly ToolStripMenuItem _captureNowMenuItem;
     private readonly ToolStripMenuItem _toggleCaptureModeMenuItem;
+    private readonly CaptureDelayMenu _captureDelayMenu;
     private readonly ToolStripMenuItem _sessionMenuItem;
     private readonly ToolStripMenuItem _settingsMenuItem;
     private readonly ToolStripMenuItem _aboutMenuItem;
@@ -34,6 +35,7 @@ public sealed class TrayApplicationContext : ApplicationContext
     private IDocumentSessionWriter? _documentSession;
     private bool _isCaptureInProgress;
     private bool _isDocumentOperationInProgress;
+    private CancellationTokenSource? _captureCountdownCancellation;
 
     public TrayApplicationContext(AppSettings settings, SettingsStore settingsStore, bool showGettingStarted = false)
     {
@@ -47,6 +49,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         _toggleCaptureModeMenuItem = new ToolStripMenuItem();
         _toggleCaptureModeMenuItem.Click += (_, _) => CaptureScreenshot(
             _settings.CaptureMode == CaptureMode.SelectArea ? CaptureMode.AllScreens : CaptureMode.SelectArea);
+        _captureDelayMenu = new CaptureDelayMenu(SetCaptureDelay);
         _sessionMenuItem = new ToolStripMenuItem();
         _sessionMenuItem.Click += (_, _) =>
         {
@@ -69,6 +72,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         _contextMenu = new ContextMenuStrip();
         _contextMenu.Items.Add(_captureNowMenuItem);
         _contextMenu.Items.Add(_toggleCaptureModeMenuItem);
+        _contextMenu.Items.Add(_captureDelayMenu);
         _contextMenu.Items.Add(new ToolStripSeparator());
         _contextMenu.Items.Add(_sessionMenuItem);
         _contextMenu.Items.Add(new ToolStripSeparator());
@@ -143,7 +147,14 @@ public sealed class TrayApplicationContext : ApplicationContext
         switch (command)
         {
             case GlobalHotkeyCommand.Capture:
-                CaptureScreenshot();
+                if (_captureCountdownCancellation is { } countdown)
+                {
+                    countdown.Cancel();
+                }
+                else
+                {
+                    CaptureScreenshot();
+                }
                 break;
             case GlobalHotkeyCommand.StartSession:
                 StartSession();
@@ -308,11 +319,19 @@ public sealed class TrayApplicationContext : ApplicationContext
         }
 
         _isCaptureInProgress = true;
+        var ownsCapture = true;
+        var settings = _settings;
+        using var countdownCancellation = new CancellationTokenSource();
         try
         {
-            var previousCaptureTool = _settings.LastCaptureTool;
+            var previousCaptureTool = settings.LastCaptureTool;
+            if (settings.CaptureDelaySeconds > 0)
+            {
+                _captureCountdownCancellation = countdownCancellation;
+            }
+
             using var result = await _captureWorkflow.ExecuteAsync(
-                _settings,
+                settings,
                 captureModeOverride,
                 settingsChanged: () => _settingsStore.Save(_settings),
                 sendToEditorWithOwnership: bitmap =>
@@ -320,8 +339,20 @@ public sealed class TrayApplicationContext : ApplicationContext
                     OpenEditor(bitmap, showWithoutActivation: true, takeBitmapOwnership: true);
                     return true;
                 },
-                documentSessionActive: _documentSession is not null);
-            if (_settings.LastCaptureTool != previousCaptureTool)
+                documentSessionActive: _documentSession is not null,
+                cancellationToken: countdownCancellation.Token,
+                waitBeforeCapture: async (seconds, token) =>
+                {
+                    try
+                    {
+                        await CaptureCountdownForm.WaitAsync(seconds, token, countdownCancellation.Cancel);
+                    }
+                    finally
+                    {
+                        _captureCountdownCancellation = null;
+                    }
+                });
+            if (settings.LastCaptureTool != previousCaptureTool && ReferenceEquals(settings, _settings))
             {
                 _settingsStore.Save(_settings);
             }
@@ -332,8 +363,8 @@ public sealed class TrayApplicationContext : ApplicationContext
             }
 
             _lastCapturedBitmap?.Dispose();
-            _lastCapturedBitmap = _settings.ShowNotificationAfterCapture &&
-                _settings.NotificationClickAction == NotificationClickAction.OpenEditor
+            _lastCapturedBitmap = settings.ShowNotificationAfterCapture &&
+                settings.NotificationClickAction == NotificationClickAction.OpenEditor
                     ? (Bitmap)result.Bitmap.Clone()
                     : null;
 
@@ -345,25 +376,26 @@ public sealed class TrayApplicationContext : ApplicationContext
 
             if (result.OpenEditor)
             {
-                if (_settings.ShowNotificationAfterCapture)
+                if (settings.ShowNotificationAfterCapture)
                 {
                     _notifyIcon.ShowBalloonTip(3000, AppLocalization.Translate("Tray.ScreenshotCaptured"), AppLocalization.Translate("Tray.EditorOpened"), ToolTipIcon.Info);
                 }
 
                 _isCaptureInProgress = false;
+                ownsCapture = false;
                 OpenEditor(result.TakeBitmap(), takeBitmapOwnership: true);
                 return;
             }
 
             _lastSavedFilePath = result.SavedFilePath;
 
-            if (_settings.ShowNotificationAfterCapture)
+            if (settings.ShowNotificationAfterCapture)
             {
                 var message = result.SelectionAction switch
                 {
                     RegionSelectionAction.Copy => AppLocalization.Translate("Tray.ClipboardOnly"),
                     RegionSelectionAction.Save => AppLocalization.Format("Tray.SavedTo", result.SavedFilePath ?? string.Empty),
-                    _ => _settings.CaptureAction switch
+                    _ => settings.CaptureAction switch
                     {
                         CaptureAction.ClipboardOnly => AppLocalization.Translate("Tray.ClipboardOnly"),
                         CaptureAction.SaveToDiskOnly => AppLocalization.Format("Tray.SavedTo", result.SavedFilePath ?? string.Empty),
@@ -385,7 +417,15 @@ public sealed class TrayApplicationContext : ApplicationContext
         }
         finally
         {
-            _isCaptureInProgress = false;
+            if (ReferenceEquals(_captureCountdownCancellation, countdownCancellation))
+            {
+                _captureCountdownCancellation = null;
+            }
+
+            if (ownsCapture)
+            {
+                _isCaptureInProgress = false;
+            }
         }
     }
 
@@ -671,8 +711,28 @@ public sealed class TrayApplicationContext : ApplicationContext
         _settingsForm.Activate();
     }
 
+    private void SetCaptureDelay(int seconds)
+    {
+        var previousDelay = _settings.CaptureDelaySeconds;
+        _settings.CaptureDelaySeconds = seconds;
+        try
+        {
+            _settingsStore.Save(_settings);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _settings.CaptureDelaySeconds = previousDelay;
+            _notifyIcon.ShowBalloonTip(4000, AppLocalization.Translate("Tray.DelaySaveError"), ex.Message, ToolTipIcon.Error);
+            return;
+        }
+
+        _settingsForm?.UpdateCaptureDelay(seconds);
+        _captureDelayMenu.UpdateSelection(seconds);
+    }
+
     private void ExitApplication()
     {
+        _captureCountdownCancellation?.Cancel();
         if (_documentSession is not null && !EndSession())
         {
             return;
@@ -703,6 +763,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         _captureNowMenuItem.Text = AppLocalization.Translate("Tray.CaptureNow");
         _toggleCaptureModeMenuItem.Text = AppLocalization.Translate(
             _settings.CaptureMode == CaptureMode.SelectArea ? "Tray.CaptureFullScreen" : "Tray.SelectArea");
+        _captureDelayMenu.UpdateSelection(_settings.CaptureDelaySeconds);
         _settingsMenuItem.Text = AppLocalization.Translate("Tray.Settings");
         _aboutMenuItem.Text = AppLocalization.Translate("Tray.About");
         _exitMenuItem.Text = AppLocalization.Translate("Tray.Exit");

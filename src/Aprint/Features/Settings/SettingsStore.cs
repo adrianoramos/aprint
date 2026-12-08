@@ -30,6 +30,7 @@ public sealed class SettingsStore
                 {
                     NormalizeHotkeySettings(settings);
                     NormalizeSessionSettings(settings);
+                    NormalizeCaptureDelay(settings);
                     return settings;
                 }
             }
@@ -46,6 +47,7 @@ public sealed class SettingsStore
     {
         NormalizeHotkeySettings(settings);
         NormalizeSessionSettings(settings);
+        NormalizeCaptureDelay(settings);
         var directory = Path.GetDirectoryName(_settingsFilePath)!;
         Directory.CreateDirectory(directory);
         var json = JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true });
@@ -64,6 +66,15 @@ public sealed class SettingsStore
         settings.HotkeyShift = false;
         settings.HotkeyAlt = false;
         settings.HotkeyWin = false;
+    }
+
+    private static void NormalizeCaptureDelay(AppSettings settings)
+    {
+        if (settings.CaptureDelaySeconds is < 0 or > AppSettings.MaximumCaptureDelaySeconds)
+        {
+            Trace.TraceWarning("Invalid capture delay {0}; using 0 seconds.", settings.CaptureDelaySeconds);
+            settings.CaptureDelaySeconds = 0;
+        }
     }
 
     private static void NormalizeSessionSettings(AppSettings settings)

@@ -224,4 +224,12 @@
   <data name="Settings.EditorStartMaximized" xml:space="preserve"><value>अधिकतम आकार की विंडो</value></data>
   <data name="Settings.EditorStartMinimized" xml:space="preserve"><value>न्यूनतम आकार की विंडो</value></data>
   <data name="Settings.CopyAndSave" xml:space="preserve"><value>कॉपी करें और डिस्क पर सेव करें</value></data>
+  <data name="Settings.CaptureDelay" xml:space="preserve"><value>कैप्चर में देरी (सेकंड):</value></data>
+  <data name="Capture.CountdownTitle" xml:space="preserve"><value>कैप्चर की उलटी गिनती</value></data>
+  <data name="Capture.CountdownRemaining" xml:space="preserve"><value>{0} सेकंड में कैप्चर होगा</value></data>
+  <data name="Tray.CaptureDelay" xml:space="preserve"><value>कैप्चर में देरी</value></data>
+  <data name="Tray.NoCaptureDelay" xml:space="preserve"><value>कैप्चर में कोई देरी नहीं</value></data>
+  <data name="Tray.CaptureDelaySeconds" xml:space="preserve"><value>{0} सेकंड</value></data>
+  <data name="Tray.CustomCaptureDelay" xml:space="preserve"><value>कस्टम: {0} सेकंड</value></data>
+  <data name="Tray.DelaySaveError" xml:space="preserve"><value>कैप्चर की देरी सहेजी नहीं जा सकी</value></data>
 </root>
