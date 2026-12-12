@@ -12,6 +12,7 @@
   <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>आप क्या कर सकते हैं</value></data>
   <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- पूरी स्क्रीन कैप्चर करें या कोई क्षेत्र चुनें; कई मॉनिटर पर भी कैप्चर किया जा सकता है।</value></data>
   <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- हाइलाइट करें, चित्र बनाएँ, टेक्स्ट जोड़ें और मास्क या स्थानीय OCR सुझावों से जानकारी छिपाएँ।</value></data>
+  <data name="Welcome.CapabilityTextRecognition" xml:space="preserve"><value>- चुने गए क्षेत्र का टेक्स्ट स्थानीय रूप से पहचानें और अपने आप कॉपी करें।</value></data>
   <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- इमेज कॉपी या सेव करें, उन्हें एडिटर में खोलें या कई कैप्चर को Word दस्तावेज़ में जोड़ें।</value></data>
   <data name="Welcome.TrayHeading" xml:space="preserve"><value>Aprint कहाँ मिलेगा</value></data>
   <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint, Windows घड़ी के पास सिस्टम ट्रे में रहता है। मेनू खोलने के लिए उसके आइकन पर राइट-क्लिक करें; कैप्चर शुरू करने के लिए डबल-क्लिक करें। कोई विंडो खुली न होने पर भी ऐप उपलब्ध रहता है।</value></data>
@@ -235,4 +236,26 @@
   <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>विंडो चुनें</value></data>
   <data name="Capture.Window.Title" xml:space="preserve"><value>विंडो चुनें</value></data>
   <data name="Capture.Window.Unavailable" xml:space="preserve"><value>विंडो उपलब्ध नहीं है या कैप्चर नहीं की जा सकती। दूसरी विंडो चुनें या फिर प्रयास करें।</value></data>
+  <data name="Ocr.Title" xml:space="preserve"><value>टेक्स्ट पहचानें</value></data>
+  <data name="Ocr.Scanning" xml:space="preserve"><value>स्थानीय रूप से टेक्स्ट पहचाना जा रहा है...</value></data>
+  <data name="Ocr.Complete" xml:space="preserve"><value>टेक्स्ट पहचाना गया। कॉपी करने से पहले जांचें।</value></data>
+  <data name="Ocr.Empty" xml:space="preserve"><value>छवि में कोई टेक्स्ट नहीं पहचाना गया।</value></data>
+  <data name="Ocr.Unavailable" xml:space="preserve"><value>OCR उपलब्ध नहीं है। पहचान की भाषा जाँचें और Windows सेटिंग में OCR समर्थन इंस्टॉल करें। स्वचालित चयन के लिए भाषा को पसंदीदा भाषाओं में जोड़ें।</value></data>
+  <data name="Settings.OcrLanguage" xml:space="preserve"><value>पहचान की भाषा:</value></data>
+  <data name="Settings.OcrLanguageAutomatic" xml:space="preserve"><value>स्वचालित (Windows की पसंदीदा भाषाएँ)</value></data>
+  <data name="Settings.OcrLanguageUnavailable" xml:space="preserve"><value>{0} (उपलब्ध नहीं)</value></data>
+  <data name="Settings.OcrLanguagesLoadFailed" xml:space="preserve"><value>Windows OCR भाषाएँ लोड नहीं हो सकीं। वर्तमान सेटिंग बनी रहेगी।</value></data>
+  <data name="Ocr.Error" xml:space="preserve"><value>टेक्स्ट पहचान विफल हुई। फिर प्रयास करें।</value></data>
+  <data name="Ocr.Cancelling" xml:space="preserve"><value>पहचान रद्द की जा रही है...</value></data>
+  <data name="Ocr.Cancelled" xml:space="preserve"><value>पहचान रद्द की गई।</value></data>
+  <data name="Ocr.Copy" xml:space="preserve"><value>टेक्स्ट कॉपी करें</value></data>
+  <data name="Ocr.Copied" xml:space="preserve"><value>टेक्स्ट कॉपी किया गया।</value></data>
+  <data name="Ocr.Modified" xml:space="preserve"><value>टेक्स्ट बदला गया। क्लिपबोर्ड अपडेट करने के लिए कॉपी करें।</value></data>
+  <data name="Ocr.RecognizedAndCopied" xml:space="preserve"><value>टेक्स्ट पहचाना और कॉपी किया गया।</value></data>
+  <data name="Ocr.CopyError" xml:space="preserve"><value>टेक्स्ट क्लिपबोर्ड पर कॉपी नहीं किया जा सका।</value></data>
+  <data name="Ocr.Cancel" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="Ocr.Close" xml:space="preserve"><value>बंद करें</value></data>
+  <data name="Settings.OpenTextResultAfterRecognition" xml:space="preserve"><value>टेक्स्ट पहचानने के बाद संपादक खोलें</value></data>
+  <data name="Settings.TextRecognitionGroup" xml:space="preserve"><value>टेक्स्ट पहचान</value></data>
+  <data name="Settings.CloseTextResultAfterCopy" xml:space="preserve"><value>टेक्स्ट कॉपी करने के बाद संपादक बंद करें</value></data>
 </root>

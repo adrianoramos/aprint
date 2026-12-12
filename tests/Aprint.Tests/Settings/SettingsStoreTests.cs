@@ -25,6 +25,9 @@ public sealed class SettingsStoreTests : IDisposable
         {
             SaveFolder = @"C:\Capturas",
             ShowNotificationAfterCapture = false,
+            OpenTextResultAfterRecognition = true,
+            CloseTextResultAfterCopy = false,
+            TextRecognitionLanguage = "fr-FR",
             CaptureAction = CaptureAction.Both,
             DefaultScreenshotFormat = ScreenshotFileFormat.Jpeg,
             NotificationClickAction = NotificationClickAction.OpenEditor,
@@ -44,6 +47,7 @@ public sealed class SettingsStoreTests : IDisposable
             CloseAllEditorsOnSessionEnd = true,
             StartSessionHotkey = new HotkeySettings { Key = Keys.F7, Ctrl = true, Win = true },
             EndSessionHotkey = new HotkeySettings { Key = Keys.F9, Shift = true, Alt = true },
+            TextRecognitionHotkey = new HotkeySettings { Key = Keys.F10, Ctrl = true, Shift = true },
             AutoCloseEditorWhenInactive = true,
             EditorInactivityTimeoutSeconds = 180,
             LastTextFontFamily = "Arial",
@@ -126,6 +130,12 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(MaskMode.Solid, settings.MaskMode);
         Assert.Equal(24, settings.LastMaskPixelSize);
         Assert.Equal(0, settings.CaptureDelaySeconds);
+        Assert.False(settings.OpenTextResultAfterRecognition);
+        Assert.True(settings.CloseTextResultAfterCopy);
+        Assert.Equal(AppLocalization.SystemLanguageCode, settings.TextRecognitionLanguage);
+        Assert.Equal(Keys.T, settings.TextRecognitionHotkey.Key);
+        Assert.True(settings.TextRecognitionHotkey.Ctrl);
+        Assert.True(settings.TextRecognitionHotkey.Alt);
         Assert.True(settings.CloseEditorAfterDocumentSend);
         Assert.Equal(AppSettings.GetDefaultDocumentOutputFolder(), settings.DocumentOutputFolder);
         Assert.False(settings.SaveDocumentWithoutPrompt);
@@ -176,13 +186,16 @@ public sealed class SettingsStoreTests : IDisposable
     {
         var filePath = Path.Combine(_testDirectory, "settings.json");
         Directory.CreateDirectory(_testDirectory);
-        File.WriteAllText(filePath, "{\"StartSessionHotkey\":null,\"EndSessionHotkey\":{\"Key\":\"PrintScreen\"}}");
+        File.WriteAllText(filePath, "{\"StartSessionHotkey\":null,\"EndSessionHotkey\":{\"Key\":\"PrintScreen\"},\"TextRecognitionHotkey\":null}");
         var store = new SettingsStore(filePath);
 
         var settings = store.Load();
 
         Assert.Equal(Keys.S, settings.StartSessionHotkey.Key);
         Assert.Equal(Keys.E, settings.EndSessionHotkey.Key);
+        Assert.Equal(Keys.T, settings.TextRecognitionHotkey.Key);
+        Assert.True(settings.TextRecognitionHotkey.Ctrl);
+        Assert.True(settings.TextRecognitionHotkey.Alt);
     }
 
     public void Dispose()

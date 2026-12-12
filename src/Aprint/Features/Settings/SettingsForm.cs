@@ -2,7 +2,9 @@ using Aprint.Features.Capture;
 using Aprint.Features.Editor;
 using Aprint.Infrastructure.Windows;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Windows.Media.Ocr;
 
 namespace Aprint.Features.Settings;
 
@@ -22,7 +24,11 @@ public sealed partial class SettingsForm : Form
 
     public event Action<AppSettings>? SettingsSaved;
 
-    public SettingsForm(AppSettings currentSettings)
+    public SettingsForm(AppSettings currentSettings) : this(currentSettings, GetOcrLanguages)
+    {
+    }
+
+    internal SettingsForm(AppSettings currentSettings, Func<IReadOnlyList<(string Code, string DisplayName)>> getOcrLanguages)
     {
         InitializeComponent();
         Icon = Program.AppIcon;
@@ -32,6 +38,9 @@ public sealed partial class SettingsForm : Form
         {
             SaveFolder = currentSettings.SaveFolder,
             ShowNotificationAfterCapture = currentSettings.ShowNotificationAfterCapture,
+            OpenTextResultAfterRecognition = currentSettings.OpenTextResultAfterRecognition,
+            CloseTextResultAfterCopy = currentSettings.CloseTextResultAfterCopy,
+            TextRecognitionLanguage = currentSettings.TextRecognitionLanguage,
             CaptureAction = currentSettings.CaptureAction,
             DefaultScreenshotFormat = ScreenshotFileFormats.Normalize(currentSettings.DefaultScreenshotFormat),
             NotificationClickAction = currentSettings.NotificationClickAction,
@@ -53,6 +62,7 @@ public sealed partial class SettingsForm : Form
             CloseAllEditorsOnSessionEnd = currentSettings.CloseAllEditorsOnSessionEnd,
             StartSessionHotkey = currentSettings.StartSessionHotkey.Clone(),
             EndSessionHotkey = currentSettings.EndSessionHotkey.Clone(),
+            TextRecognitionHotkey = currentSettings.TextRecognitionHotkey.Clone(),
             AutoCloseEditorWhenInactive = currentSettings.AutoCloseEditorWhenInactive,
             EditorInactivityTimeoutSeconds = currentSettings.EditorInactivityTimeoutSeconds,
             RememberLastEditorTool = currentSettings.RememberLastEditorTool,
@@ -75,6 +85,7 @@ public sealed partial class SettingsForm : Form
 
         ApplyLocalizedTexts();
         LoadValuesIntoControls();
+        PopulateTextRecognitionLanguages(getOcrLanguages);
         btnSave.Enabled = false;
         chkStartWithWindows.Enabled = false;
         Shown += SettingsForm_Shown;
@@ -165,6 +176,8 @@ public sealed partial class SettingsForm : Form
         chkSaveDocumentWithoutPrompt.Checked = _workingSettings.SaveDocumentWithoutPrompt;
         txtSaveFolder.Text = _workingSettings.SaveFolder;
         chkShowNotification.Checked = _workingSettings.ShowNotificationAfterCapture;
+        chkOpenTextResultAfterRecognition.Checked = _workingSettings.OpenTextResultAfterRecognition;
+        chkCloseTextResultAfterCopy.Checked = _workingSettings.CloseTextResultAfterCopy;
         chkOpenEditor.Checked = _workingSettings.OpenEditorAfterCapture;
         chkPlaySound.Checked = _workingSettings.PlaySoundOnCapture;
         chkShowToolLabels.Checked = _workingSettings.ShowToolLabels;
@@ -277,12 +290,15 @@ public sealed partial class SettingsForm : Form
         PopulateHotkeyKeyOptions(cmbKey);
         PopulateHotkeyKeyOptions(cmbStartSessionKey);
         PopulateHotkeyKeyOptions(cmbEndSessionKey);
+        PopulateHotkeyKeyOptions(cmbTextRecognitionKey);
 
         ApplyHotkeyUiState(_workingSettings.HotkeyKey, _workingSettings.HotkeyCtrl, _workingSettings.HotkeyShift, _workingSettings.HotkeyAlt, _workingSettings.HotkeyWin);
         ApplyHotkeyUiState(_workingSettings.StartSessionHotkey,
             chkStartSessionCtrl, chkStartSessionShift, chkStartSessionAlt, chkStartSessionWin, cmbStartSessionKey);
         ApplyHotkeyUiState(_workingSettings.EndSessionHotkey,
             chkEndSessionCtrl, chkEndSessionShift, chkEndSessionAlt, chkEndSessionWin, cmbEndSessionKey);
+        ApplyHotkeyUiState(_workingSettings.TextRecognitionHotkey,
+            chkTextRecognitionCtrl, chkTextRecognitionShift, chkTextRecognitionAlt, chkTextRecognitionWin, cmbTextRecognitionKey);
         chkForcePrintScreen.Checked = _workingSettings.ForcePrintScreen;
         UpdateHotkeyControlsEnabled(chkForcePrintScreen.Checked);
 
@@ -320,6 +336,40 @@ public sealed partial class SettingsForm : Form
         }
     }
 
+    private static IReadOnlyList<(string Code, string DisplayName)> GetOcrLanguages() =>
+        OcrEngine.AvailableRecognizerLanguages
+            .Select(language => (language.LanguageTag, $"{language.DisplayName} ({language.LanguageTag})"))
+            .ToArray();
+
+    private void PopulateTextRecognitionLanguages(Func<IReadOnlyList<(string Code, string DisplayName)>> getLanguages)
+    {
+        cmbTextRecognitionLanguage.Items.Add(new LanguageItem(
+            AppLocalization.SystemLanguageCode, AppLocalization.Translate("Settings.OcrLanguageAutomatic")));
+        try
+        {
+            foreach (var language in getLanguages().OrderBy(language => language.DisplayName))
+            {
+                cmbTextRecognitionLanguage.Items.Add(new LanguageItem(language.Code, language.DisplayName));
+            }
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException)
+        {
+            Trace.TraceWarning("Could not enumerate Windows OCR languages: {0}", ex);
+            lblTextRecognitionLanguagesError.Text = AppLocalization.Translate("Settings.OcrLanguagesLoadFailed");
+            cmbTextRecognitionLanguage.Enabled = false;
+        }
+
+        var selected = cmbTextRecognitionLanguage.Items.OfType<LanguageItem>().FirstOrDefault(
+            item => string.Equals(item.Code, _workingSettings.TextRecognitionLanguage, StringComparison.OrdinalIgnoreCase));
+        if (selected is null)
+        {
+            selected = new LanguageItem(_workingSettings.TextRecognitionLanguage,
+                AppLocalization.Format("Settings.OcrLanguageUnavailable", _workingSettings.TextRecognitionLanguage));
+            cmbTextRecognitionLanguage.Items.Add(selected);
+        }
+        cmbTextRecognitionLanguage.SelectedItem = selected;
+    }
+
     private void ApplyLocalizedTexts()
     {
         Text = AppLocalization.Translate("Settings.FormTitle");
@@ -328,6 +378,7 @@ public sealed partial class SettingsForm : Form
         lblCaptureHotkey.Text = AppLocalization.Translate("Settings.CaptureHotkeyLabel");
         lblStartSessionHotkey.Text = AppLocalization.Translate("Settings.StartSessionHotkeyLabel");
         lblEndSessionHotkey.Text = AppLocalization.Translate("Settings.EndSessionHotkeyLabel");
+        lblTextRecognitionHotkey.Text = AppLocalization.Translate("Ocr.Title");
         tabCapture.Text = AppLocalization.Translate("Settings.CaptureGroup");
         lblCaptureMode.Text = AppLocalization.Translate("Settings.CaptureModeLabel");
         lblCaptureDelay.Text = AppLocalization.Translate("Settings.CaptureDelay");
@@ -340,6 +391,7 @@ public sealed partial class SettingsForm : Form
         tabEditor.Text = AppLocalization.Translate("Settings.EditorGroup");
         tabGeneral.Text = AppLocalization.Translate("Settings.GeneralGroup");
         tabSession.Text = AppLocalization.Translate("Settings.SessionGroup");
+        tabTextRecognition.Text = AppLocalization.Translate("Settings.TextRecognitionGroup");
         lblDocumentTemplatePath.Text = AppLocalization.Translate("Settings.DocumentTemplateLabel");
         lblDocumentOutputFolder.Text = AppLocalization.Translate("Settings.DocumentOutputFolderLabel");
         btnBrowseDocumentTemplate.Text = AppLocalization.Translate("Settings.Browse");
@@ -355,6 +407,9 @@ public sealed partial class SettingsForm : Form
         chkRememberLastTool.Text = AppLocalization.Translate("Settings.RememberLastTool");
         lblDefaultEditorTool.Text = AppLocalization.Translate("Settings.DefaultEditorTool");
         chkShowNotification.Text = AppLocalization.Translate("Settings.ShowNotification");
+        chkOpenTextResultAfterRecognition.Text = AppLocalization.Translate("Settings.OpenTextResultAfterRecognition");
+        chkCloseTextResultAfterCopy.Text = AppLocalization.Translate("Settings.CloseTextResultAfterCopy");
+        lblTextRecognitionLanguage.Text = AppLocalization.Translate("Settings.OcrLanguage");
         chkPlaySound.Text = AppLocalization.Translate("Settings.PlaySound");
         chkStartWithWindows.Text = AppLocalization.Translate("Settings.StartWithWindows");
         lblLanguage.Text = AppLocalization.Translate("Settings.LanguageLabel");
@@ -478,6 +533,21 @@ public sealed partial class SettingsForm : Form
         left.Key == right.Key && left.Ctrl == right.Ctrl && left.Shift == right.Shift &&
         left.Alt == right.Alt && left.Win == right.Win;
 
+    internal static bool HasDuplicateHotkeys(params HotkeySettings[] hotkeys)
+    {
+        for (var i = 0; i < hotkeys.Length; i++)
+        {
+            for (var j = i + 1; j < hotkeys.Length; j++)
+            {
+                if (HotkeysEqual(hotkeys[i], hotkeys[j]))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private async void btnSave_Click(object? sender, EventArgs e)
     {
         var action = (CaptureAction)Math.Max(cmbCaptureAction.SelectedIndex, 0);
@@ -508,16 +578,16 @@ public sealed partial class SettingsForm : Form
             chkStartSessionCtrl, chkStartSessionShift, chkStartSessionAlt, chkStartSessionWin, cmbStartSessionKey, Keys.S);
         var endSessionHotkey = ReadHotkey(
             chkEndSessionCtrl, chkEndSessionShift, chkEndSessionAlt, chkEndSessionWin, cmbEndSessionKey, Keys.E);
-        if (!HasModifier(startSessionHotkey) || !HasModifier(endSessionHotkey))
+        var textRecognitionHotkey = ReadHotkey(
+            chkTextRecognitionCtrl, chkTextRecognitionShift, chkTextRecognitionAlt, chkTextRecognitionWin, cmbTextRecognitionKey, Keys.T);
+        if (!HasModifier(startSessionHotkey) || !HasModifier(endSessionHotkey) || !HasModifier(textRecognitionHotkey))
         {
             MessageBox.Show(this, AppLocalization.Translate("Settings.SelectModifier"), AppLocalization.Translate("Settings.WarningTitle"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        if (HotkeysEqual(captureHotkey, startSessionHotkey) ||
-            HotkeysEqual(captureHotkey, endSessionHotkey) ||
-            HotkeysEqual(startSessionHotkey, endSessionHotkey))
+        if (HasDuplicateHotkeys(captureHotkey, startSessionHotkey, endSessionHotkey, textRecognitionHotkey))
         {
             MessageBox.Show(this, AppLocalization.Translate("Settings.DuplicateHotkeys"), AppLocalization.Translate("Settings.WarningTitle"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -573,6 +643,9 @@ public sealed partial class SettingsForm : Form
 
         _workingSettings.SaveFolder = txtSaveFolder.Text.Trim();
         _workingSettings.ShowNotificationAfterCapture = chkShowNotification.Checked;
+        _workingSettings.OpenTextResultAfterRecognition = chkOpenTextResultAfterRecognition.Checked;
+        _workingSettings.CloseTextResultAfterCopy = chkCloseTextResultAfterCopy.Checked;
+        _workingSettings.TextRecognitionLanguage = ((LanguageItem)cmbTextRecognitionLanguage.SelectedItem!).Code;
         _workingSettings.OpenEditorAfterCapture = chkOpenEditor.Checked;
         _workingSettings.PlaySoundOnCapture = chkPlaySound.Checked;
         _workingSettings.ShowToolLabels = chkShowToolLabels.Checked;
@@ -585,6 +658,7 @@ public sealed partial class SettingsForm : Form
         _workingSettings.SaveDocumentWithoutPrompt = chkSaveDocumentWithoutPrompt.Checked;
         _workingSettings.StartSessionHotkey = startSessionHotkey;
         _workingSettings.EndSessionHotkey = endSessionHotkey;
+        _workingSettings.TextRecognitionHotkey = textRecognitionHotkey;
         _workingSettings.AutoCloseEditorWhenInactive = chkAutoCloseEditorWhenInactive.Checked;
         _workingSettings.EditorInactivityTimeoutSeconds = cmbEditorInactivityTimeout.SelectedIndex switch
         {

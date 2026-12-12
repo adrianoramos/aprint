@@ -85,26 +85,7 @@ public sealed class RegionSelectorForm : Form
 
         private void UpdateRoundedRegion()
         {
-            if (Width <= 0 || Height <= 0)
-            {
-                return;
-            }
-
-            var radius = Math.Min(LogicalToDeviceUnits(4), Math.Min(Width, Height) / 2);
-            var roundedRegion = new Region(ClientRectangle);
-            for (var row = 0; row < radius; row++)
-            {
-                var verticalDistance = radius - row - 0.5;
-                var inset = (int)Math.Ceiling(radius - Math.Sqrt(radius * radius - verticalDistance * verticalDistance) - 0.5);
-                roundedRegion.Exclude(new Rectangle(0, row, inset, 1));
-                roundedRegion.Exclude(new Rectangle(Width - inset, row, inset, 1));
-                roundedRegion.Exclude(new Rectangle(0, Height - 1 - row, inset, 1));
-                roundedRegion.Exclude(new Rectangle(Width - inset, Height - 1 - row, inset, 1));
-            }
-
-            var previousRegion = Region;
-            Region = roundedRegion;
-            previousRegion?.Dispose();
+            FloatingBarStyle.UpdateRoundedRegion(this, LogicalToDeviceUnits(4));
         }
     }
 
@@ -288,6 +269,7 @@ public sealed class RegionSelectorForm : Form
     private readonly List<Rectangle> _circles = [];
     private readonly ToolStrip _screenSelectionBar;
     private readonly ToolStrip _actionBar;
+    private ToolStripButton _windowSelectionButton = null!;
     private bool _windowSelectionMode;
     private bool _windowMouseDown;
     private WindowHit? _hoveredWindow;
@@ -296,6 +278,13 @@ public sealed class RegionSelectorForm : Form
     internal Func<Point, IntPtr, WindowHit?> FindWindowAt = WindowCaptureService.FindAt;
     internal Func<CaptureWindow, Bitmap> CaptureWindow = WindowCaptureService.Capture;
     internal Action WindowUnavailable;
+    internal Func<Bitmap, CancellationToken, Task<TextReadResult>>? ReadText;
+    internal Action<string> CopyRecognizedText = Clipboard.SetText;
+    internal bool OpenTextResultAfterRecognition;
+    internal string TextRecognitionLanguage = AppLocalization.SystemLanguageCode;
+    internal string? RecognizedText { get; private set; }
+    internal bool TextCopyFailed { get; private set; }
+    internal (Rectangle ScreenBounds, TextReadStatus Status)? TextRecognitionFeedback { get; private set; }
     private ActionBarRenderer? _actionBarRenderer;
     private readonly EditHistory _editHistory;
     private ToolStripButton? _undoButton;
@@ -364,6 +353,10 @@ public sealed class RegionSelectorForm : Form
     private Point _startPoint;
     private Point _dragOrigin;
     private Rectangle _selection;
+    private bool _selectingTextRecognitionRegion;
+    private bool _directTextRecognition;
+    private bool _recognizingText;
+    private CancellationTokenSource? _textRecognitionCancellation;
     private Rectangle _originalSelection;
     private ResizeEdges _resizeEdges;
     private bool _isSelecting;
@@ -476,6 +469,12 @@ public sealed class RegionSelectorForm : Form
         };
         _sendToEditorFlashTimer.Tick += (_, _) =>
         {
+            if (_recognizingText)
+            {
+                _sendToEditorFlashVisible = !_sendToEditorFlashVisible;
+                Invalidate(Rectangle.Inflate(_selection, 4, 4));
+                return;
+            }
             _sendToEditorFlashTicks--;
             _sendToEditorFlashVisible = _sendToEditorFlashTicks > 0 && _sendToEditorFlashTicks % 2 == 0;
             if (_sendToEditorFlashTicks <= 0)
@@ -513,6 +512,10 @@ public sealed class RegionSelectorForm : Form
             SetHoveredWindow(FindWindowAt(Cursor.Position, Handle));
         }
         base.OnShown(e);
+        if (_selectingTextRecognitionRegion && Visible)
+        {
+            RestoreSelectionFocus();
+        }
     }
 
     protected override void OnMouseLeave(EventArgs e)
@@ -639,15 +642,41 @@ public sealed class RegionSelectorForm : Form
             {
                 e.Graphics.DrawRectangle(_sendToEditorFlashPen, Rectangle.Inflate(_selection, 1, 1));
             }
-            if (!_isAutomaticMaskSelectionActive)
+            if (!_isAutomaticMaskSelectionActive && !_selectingTextRecognitionRegion)
             {
                 DrawHandles(e.Graphics);
+            }
+            if (_recognizingText && _textRecognitionCancellation?.IsCancellationRequested == true)
+            {
+                var message = AppLocalization.Translate("Ocr.Cancelling");
+                var size = TextRenderer.MeasureText(message, Font);
+                var x = Math.Clamp(_selection.Left, 0, Math.Max(0, _background.Width - size.Width));
+                var y = Math.Max(0, _selection.Top - size.Height - 6);
+                TextRenderer.DrawText(e.Graphics, message, Font, new Rectangle(new Point(x, y), size),
+                    ToolStripColorPalette.ButtonForeground, ToolStripColorPalette.BarBackground);
             }
         }
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
+        if (_recognizingText)
+        {
+            return;
+        }
+        if (_selectingTextRecognitionRegion)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                _isSelecting = true;
+                _startPoint = e.Location;
+                _selection = new Rectangle(e.Location, Size.Empty);
+                Capture = true;
+                Invalidate();
+            }
+            return;
+        }
+
         if (_windowSelectionMode)
         {
             if (e.Button == MouseButtons.Left)
@@ -845,6 +874,10 @@ public sealed class RegionSelectorForm : Form
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
+        if (_recognizingText)
+        {
+            return;
+        }
         if (_windowSelectionMode)
         {
             var virtualBounds = SystemInformation.VirtualScreen;
@@ -948,7 +981,7 @@ public sealed class RegionSelectorForm : Form
 
         if (!_isSelecting && !_isResizing && !_isMoving)
         {
-            Cursor = GetCursorForLocation(e.Location);
+            Cursor = _selectingTextRecognitionRegion ? Cursors.Cross : GetCursorForLocation(e.Location);
         }
     }
 
@@ -989,8 +1022,35 @@ public sealed class RegionSelectorForm : Form
         }
     }
 
-    protected override void OnMouseUp(MouseEventArgs e)
+    protected override async void OnMouseUp(MouseEventArgs e)
     {
+        if (_recognizingText)
+        {
+            return;
+        }
+        if (_selectingTextRecognitionRegion)
+        {
+            if (e.Button != MouseButtons.Left || !_isSelecting)
+            {
+                return;
+            }
+
+            _isSelecting = false;
+            Capture = false;
+            var selection = GetRectangle(_startPoint, e.Location);
+            var bounds = Rectangle.Intersect(selection, new Rectangle(Point.Empty, _background.Size));
+            if (bounds.Width < MinimumSelectionSize || bounds.Height < MinimumSelectionSize)
+            {
+                _selection = Rectangle.Empty;
+                Cursor = Cursors.Cross;
+                Invalidate();
+                return;
+            }
+
+            await RecognizeSelectedTextAsync(bounds);
+            return;
+        }
+
         if (_windowSelectionMode)
         {
             if (e.Button == MouseButtons.Left && _windowMouseDown)
@@ -1139,7 +1199,7 @@ public sealed class RegionSelectorForm : Form
         }
 
         _isSelecting = false;
-    Cursor = Cursors.Default;
+        Cursor = Cursors.Default;
         _selection = GetRectangle(_startPoint, e.Location);
 
         if (_selection.Width >= MinimumSelectionSize && _selection.Height >= MinimumSelectionSize)
@@ -1158,6 +1218,26 @@ public sealed class RegionSelectorForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (_recognizingText)
+        {
+            if (keyData == Keys.Escape)
+            {
+                CancelTextRecognition();
+            }
+            return true;
+        }
+        if (_selectingTextRecognitionRegion && keyData == Keys.Escape)
+        {
+            if (_directTextRecognition)
+            {
+                DialogResult = DialogResult.Cancel;
+                Close();
+                return true;
+            }
+            ReturnToCaptureSelection();
+            return true;
+        }
+
         if (_isAutomaticMaskSelectionActive)
         {
             if (keyData == Keys.Enter)
@@ -1324,10 +1404,21 @@ public sealed class RegionSelectorForm : Form
         ResizeTextBoundsToContent();
     }
 
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (_recognizingText)
+        {
+            CancelTextRecognition();
+            e.Cancel = true;
+        }
+        base.OnFormClosing(e);
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
+            _textRecognitionCancellation?.Cancel();
             CancelAutomaticMaskDetection();
             _overlayBrush.Dispose();
             _windowBitmap?.Dispose();
@@ -1387,7 +1478,7 @@ public sealed class RegionSelectorForm : Form
         toolStrip.Items.Add(fullScreenButton);
 
         var windowLabel = AppLocalization.Translate("Settings.CaptureSelectWindow");
-        var windowButton = CreateScreenSelectionButton(windowLabel);
+        var windowButton = _windowSelectionButton = CreateScreenSelectionButton(windowLabel);
         windowButton.ToolTipText = AppLocalization.Translate("Capture.Window.Title");
         windowButton.Image = LoadActionIcon("capturewindow.png", Color.FromArgb(45, 49, 54));
         windowButton.ImageAlign = ContentAlignment.MiddleCenter;
@@ -1441,12 +1532,151 @@ public sealed class RegionSelectorForm : Form
             }
         }
 
+        toolStrip.Items.Add(new ToolStripSeparator());
+        var recognizeTextButton = CreateScreenSelectionButton(AppLocalization.Translate("Ocr.Title"));
+        recognizeTextButton.Image = LoadActionIcon("converttext.png", Color.FromArgb(45, 49, 54));
+        recognizeTextButton.ImageAlign = ContentAlignment.MiddleCenter;
+        recognizeTextButton.TextImageRelation = TextImageRelation.ImageBeforeText;
+        recognizeTextButton.ImageScaling = ToolStripItemImageScaling.None;
+        recognizeTextButton.Click += (_, _) =>
+        {
+            StartTextRecognition(direct: false);
+        };
+        toolStrip.Items.Add(recognizeTextButton);
+
         var buttonsWidth = toolStrip.Items
             .Cast<ToolStripItem>()
             .Sum(item => item.GetPreferredSize(Size.Empty).Width + item.Margin.Horizontal);
         toolStrip.MinimumSize = new Size(buttonsWidth + toolStrip.Padding.Horizontal, 52);
         return toolStrip;
     }
+
+    internal bool TryStartTextRecognitionFromShortcut()
+    {
+        if (_recognizingText || _selectingTextRecognitionRegion || _isSelecting || _windowMouseDown ||
+            (_selection.Width >= MinimumSelectionSize && _selection.Height >= MinimumSelectionSize))
+        {
+            return false;
+        }
+
+        StartTextRecognition(direct: true);
+        Invalidate();
+        return true;
+    }
+
+    internal bool TryStartCaptureSelectionFromShortcut()
+    {
+        if (!_selectingTextRecognitionRegion || _isSelecting || _recognizingText)
+        {
+            return false;
+        }
+
+        ReturnToCaptureSelection();
+        return true;
+    }
+
+    private void ReturnToCaptureSelection()
+    {
+        _directTextRecognition = false;
+        _selectingTextRecognitionRegion = false;
+        _isSelecting = false;
+        Capture = false;
+        _selection = Rectangle.Empty;
+        Cursor = Cursors.Default;
+        _screenSelectionBar.Visible = true;
+        RestoreSelectionFocus();
+        Invalidate();
+    }
+
+    internal void StartTextRecognition(bool direct)
+    {
+        _directTextRecognition = direct;
+        _windowSelectionMode = false;
+        _windowSelectionButton.Checked = false;
+        SetHoveredWindow(null);
+        _selection = Rectangle.Empty;
+        _actionBar.Visible = false;
+        _selectingTextRecognitionRegion = true;
+        _screenSelectionBar.Visible = false;
+        Cursor = Cursors.Cross;
+        if (Visible)
+        {
+            RestoreSelectionFocus();
+        }
+    }
+
+    private async Task RecognizeSelectedTextAsync(Rectangle bounds)
+    {
+        using var cancellation = new CancellationTokenSource();
+        _textRecognitionCancellation = cancellation;
+        _recognizingText = true;
+        _selection = bounds;
+        Cursor = Cursors.WaitCursor;
+        _sendToEditorFlashVisible = true;
+        _sendToEditorFlashTimer.Start();
+        Invalidate();
+        Update();
+
+        TextReadResult result;
+        try
+        {
+            using var image = _background.Clone(bounds, _background.PixelFormat);
+            result = await (ReadText is null
+                ? WindowsTextReader.ReadAsync(image, TextRecognitionLanguage, cancellation.Token)
+                : ReadText(image, cancellation.Token));
+            if (cancellation.IsCancellationRequested)
+            {
+                result = new TextReadResult(TextReadStatus.Cancelled);
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            result = new TextReadResult(TextReadStatus.Cancelled);
+        }
+        catch (Exception ex) when (ex is ExternalException or ArgumentException or InvalidOperationException or OutOfMemoryException)
+        {
+            result = new TextReadResult(TextReadStatus.Error);
+        }
+        finally
+        {
+            _textRecognitionCancellation = null;
+        }
+
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        _recognizingText = false;
+        StopSendToEditorFeedback();
+        if (result.Status == TextReadStatus.Success)
+        {
+            try
+            {
+                CopyRecognizedText(result.Text);
+                RecognizedText = OpenTextResultAfterRecognition ? result.Text : null;
+            }
+            catch (ExternalException)
+            {
+                TextCopyFailed = true;
+                RecognizedText = result.Text;
+            }
+        }
+
+        TextRecognitionFeedback = (_screenUnderCursorAtStart, result.Status);
+        DialogResult = DialogResult.Cancel;
+        Close();
+    }
+
+    private void CancelTextRecognition()
+    {
+        _textRecognitionCancellation?.Cancel();
+        Invalidate();
+    }
+
+    internal static Point CenterDialogInWorkingArea(Rectangle workingArea, Size dialogSize) => new(
+        workingArea.Left + Math.Max(0, (workingArea.Width - dialogSize.Width) / 2),
+        workingArea.Top + Math.Max(0, (workingArea.Height - dialogSize.Height) / 2));
 
     private ToolStripButton CreateScreenSelectionButton(string label) => new ScreenSelectionButton(label)
     {
@@ -1463,13 +1693,8 @@ public sealed class RegionSelectorForm : Form
     private void PositionScreenSelectionBar()
     {
         var virtualBounds = SystemInformation.VirtualScreen;
-        var screenLeft = _screenUnderCursorAtStart.Left - virtualBounds.Left;
-        var screenTop = _screenUnderCursorAtStart.Top - virtualBounds.Top;
-        var centeredLeft = screenLeft + (_screenUnderCursorAtStart.Width - _screenSelectionBar.Width) / 2;
-        var maximumLeft = Math.Max(screenLeft, screenLeft + _screenUnderCursorAtStart.Width - _screenSelectionBar.Width);
-        var left = Math.Clamp(centeredLeft, screenLeft, maximumLeft);
-
-        _screenSelectionBar.Location = new Point(left, screenTop + 12);
+        var location = FloatingBarStyle.LocationForScreen(_screenUnderCursorAtStart, _screenSelectionBar.Width);
+        _screenSelectionBar.Location = new Point(location.X - virtualBounds.Left, location.Y - virtualBounds.Top);
     }
 
     private void CompleteScreenSelection(Rectangle screenBounds)

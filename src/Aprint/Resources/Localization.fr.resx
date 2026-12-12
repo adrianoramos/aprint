@@ -12,6 +12,7 @@
   <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>Ce que vous pouvez faire</value></data>
   <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- Capturez un écran entier ou sélectionnez une zone, y compris sur plusieurs moniteurs.</value></data>
   <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- Surlignez, dessinez, ajoutez du texte et masquez des informations à l’aide de masques ou de suggestions OCR locales.</value></data>
+  <data name="Welcome.CapabilityTextRecognition" xml:space="preserve"><value>- Reconnaissez localement le texte d’une zone sélectionnée et copiez-le automatiquement.</value></data>
   <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- Copiez ou enregistrez des images, ouvrez-les dans l’éditeur ou rassemblez des captures dans un document Word.</value></data>
   <data name="Welcome.TrayHeading" xml:space="preserve"><value>Où trouver Aprint</value></data>
   <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint se trouve dans la zone de notification, près de l’horloge Windows. Cliquez avec le bouton droit sur son icône pour ouvrir le menu, ou double-cliquez pour démarrer une capture. L’application reste disponible même lorsqu’aucune fenêtre n’est ouverte.</value></data>
@@ -235,4 +236,26 @@
   <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>Sélectionner une fenêtre</value></data>
   <data name="Capture.Window.Title" xml:space="preserve"><value>Sélectionner une fenêtre</value></data>
   <data name="Capture.Window.Unavailable" xml:space="preserve"><value>La fenêtre est indisponible ou ne peut pas être capturée. Sélectionnez une autre fenêtre ou réessayez.</value></data>
+  <data name="Ocr.Title" xml:space="preserve"><value>Reconnaître le texte</value></data>
+  <data name="Ocr.Scanning" xml:space="preserve"><value>Reconnaissance locale du texte...</value></data>
+  <data name="Ocr.Complete" xml:space="preserve"><value>Texte reconnu. Vérifiez-le avant de le copier.</value></data>
+  <data name="Ocr.Empty" xml:space="preserve"><value>Aucun texte reconnu dans l’image.</value></data>
+  <data name="Ocr.Unavailable" xml:space="preserve"><value>OCR indisponible. Vérifiez la langue de reconnaissance et installez la prise en charge OCR dans Windows. Pour la sélection automatique, ajoutez la langue aux langues préférées.</value></data>
+  <data name="Settings.OcrLanguage" xml:space="preserve"><value>Langue de reconnaissance :</value></data>
+  <data name="Settings.OcrLanguageAutomatic" xml:space="preserve"><value>Automatique (langues préférées de Windows)</value></data>
+  <data name="Settings.OcrLanguageUnavailable" xml:space="preserve"><value>{0} (indisponible)</value></data>
+  <data name="Settings.OcrLanguagesLoadFailed" xml:space="preserve"><value>Impossible de charger les langues OCR de Windows. Le paramètre actuel sera conservé.</value></data>
+  <data name="Ocr.Error" xml:space="preserve"><value>Échec de la reconnaissance du texte. Réessayez.</value></data>
+  <data name="Ocr.Cancelling" xml:space="preserve"><value>Annulation de la reconnaissance...</value></data>
+  <data name="Ocr.Cancelled" xml:space="preserve"><value>Reconnaissance annulée.</value></data>
+  <data name="Ocr.Copy" xml:space="preserve"><value>Copier le texte</value></data>
+  <data name="Ocr.Copied" xml:space="preserve"><value>Texte copié.</value></data>
+  <data name="Ocr.Modified" xml:space="preserve"><value>Texte modifié. Copiez-le pour actualiser le presse-papiers.</value></data>
+  <data name="Ocr.RecognizedAndCopied" xml:space="preserve"><value>Texte reconnu et copié.</value></data>
+  <data name="Ocr.CopyError" xml:space="preserve"><value>Impossible de copier le texte dans le presse-papiers.</value></data>
+  <data name="Ocr.Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Ocr.Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Settings.OpenTextResultAfterRecognition" xml:space="preserve"><value>Ouvrir l’éditeur après reconnaissance du texte</value></data>
+  <data name="Settings.TextRecognitionGroup" xml:space="preserve"><value>Reconnaissance de texte</value></data>
+  <data name="Settings.CloseTextResultAfterCopy" xml:space="preserve"><value>Fermer l’éditeur après copie du texte</value></data>
 </root>

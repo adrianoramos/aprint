@@ -314,6 +314,7 @@ public enum GlobalHotkeyCommand
     Capture,
     StartSession,
     EndSession,
+    RecognizeText,
 }
 
 public sealed record GlobalHotkeyBinding(

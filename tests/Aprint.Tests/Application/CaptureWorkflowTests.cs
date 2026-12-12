@@ -1,15 +1,455 @@
 using System.Reflection;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Aprint.Application;
 using Aprint.Features.Capture;
 using Aprint.Features.Editor;
 using Aprint.Features.Settings;
+using Aprint.Infrastructure.Windows;
 
 namespace Aprint.Tests.Application;
 
 [Collection("Localization")]
 public sealed class CaptureWorkflowTests
 {
+    [Fact]
+    public async Task CaptureHotkeySwitchesIdleRecognitionAndUsesExistingScreenshot()
+    {
+        var captureCount = 0;
+        var reads = 0;
+        var copies = 0;
+        var notifications = 0;
+        var switched = false;
+        var posted = false;
+        var timedOut = false;
+        CaptureWorkflow? workflow = null;
+        RegionSelectorForm? shown = null;
+        using var manager = new GlobalHotkeyManager();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var commands = (Dictionary<int, GlobalHotkeyCommand>)typeof(GlobalHotkeyManager)
+            .GetField("_commandsById", flags)!.GetValue(manager)!;
+        commands.Add(42, GlobalHotkeyCommand.Capture);
+        manager.CommandPressed += command =>
+        {
+            if (command != GlobalHotkeyCommand.Capture)
+            {
+                return;
+            }
+
+            switched = workflow!.TryStartCaptureSelection();
+            if (!switched)
+            {
+                shown!.Close();
+                return;
+            }
+
+            typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                .Invoke(shown, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+            typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                .Invoke(shown, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+            typeof(RegionSelectorForm).GetMethod("CompleteSelection", flags, null, [typeof(RegionSelectionAction)], null)!
+                .Invoke(shown, [RegionSelectionAction.Capture]);
+        };
+        using var timer = new System.Windows.Forms.Timer { Interval = 5000 };
+        workflow = new CaptureWorkflow(_ =>
+        {
+            captureCount++;
+            var bitmap = new Bitmap(100, 100);
+            bitmap.SetPixel(20, 20, Color.Red);
+            return bitmap;
+        }, selector =>
+        {
+            shown = selector;
+            selector.ReadText = (_, _) =>
+            {
+                reads++;
+                return Task.FromResult(new TextReadResult(TextReadStatus.Empty));
+            };
+            selector.CopyRecognizedText = _ => copies++;
+            timer.Tick += (_, _) => { timedOut = true; timer.Stop(); selector.Close(); };
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                var window = (NativeWindow)typeof(GlobalHotkeyManager).GetField("_window", flags)!.GetValue(manager)!;
+                posted = PostMessage(window.Handle, 0x0312, (IntPtr)42, IntPtr.Zero);
+                if (!posted)
+                {
+                    selector.Close();
+                }
+            });
+            timer.Start();
+            var result = selector.ShowDialog();
+            timer.Stop();
+            return result;
+        });
+        workflow.TextRecognitionCompleted += (_, _, _, _) => notifications++;
+
+        Assert.False(workflow.TryStartCaptureSelection());
+        using var result = await workflow.ExecuteAsync(new AppSettings(), documentSessionActive: true, recognizeText: true);
+
+        Assert.False(timedOut);
+        Assert.True(posted);
+        Assert.True(switched);
+        Assert.Equal(1, captureCount);
+        Assert.Equal(0, reads);
+        Assert.Equal(0, copies);
+        Assert.Equal(0, notifications);
+        Assert.NotNull(result);
+        Assert.True(result.SendToDocument);
+        Assert.Equal(new Size(30, 25), result.Bitmap.Size);
+        Assert.Equal(Color.Red.ToArgb(), result.Bitmap.GetPixel(10, 10).ToArgb());
+        Assert.False(workflow.TryStartCaptureSelection());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EscapeCancelsSwitchedRecognitionWithoutCopyingOrCapturing(bool dragging)
+    {
+        var switched = false;
+        var handled = false;
+        var reads = 0;
+        var copies = 0;
+        var notifications = 0;
+        CaptureWorkflow? workflow = null;
+        workflow = new CaptureWorkflow(_ => new Bitmap(100, 100), selector =>
+        {
+            selector.ReadText = (_, _) =>
+            {
+                reads++;
+                return Task.FromResult(new TextReadResult(TextReadStatus.Success, "Text"));
+            };
+            selector.CopyRecognizedText = _ => copies++;
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                switched = workflow!.TryStartTextRecognition();
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                if (dragging)
+                {
+                    typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                        .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                }
+                var args = new object[] { new Message(), Keys.Escape };
+                handled = (bool)typeof(RegionSelectorForm).GetMethod("ProcessCmdKey", flags)!.Invoke(selector, args)!;
+            });
+            return selector.ShowDialog();
+        });
+        workflow.TextRecognitionCompleted += (_, _, _, _) => notifications++;
+
+        using var result = await workflow.ExecuteAsync(new AppSettings());
+
+        Assert.True(switched);
+        Assert.True(handled);
+        Assert.Null(result);
+        Assert.Equal(0, reads);
+        Assert.Equal(0, copies);
+        Assert.Equal(0, notifications);
+        Assert.False(workflow.TryStartTextRecognition());
+    }
+
+    [Fact]
+    public async Task RecognitionHotkeySwitchesOpenCaptureWithoutTakingAnotherScreenshot()
+    {
+        var captureCount = 0;
+        var switched = false;
+        var timedOut = false;
+        var posted = false;
+        string? copied = null;
+        Size? readSize = null;
+        CaptureWorkflow? workflow = null;
+        RegionSelectorForm? shown = null;
+        using var manager = new GlobalHotkeyManager();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var commands = (Dictionary<int, GlobalHotkeyCommand>)typeof(GlobalHotkeyManager)
+            .GetField("_commandsById", flags)!.GetValue(manager)!;
+        commands.Add(42, GlobalHotkeyCommand.RecognizeText);
+        manager.CommandPressed += command =>
+        {
+            if (command == GlobalHotkeyCommand.RecognizeText)
+            {
+                switched = workflow!.TryStartTextRecognition();
+                if (!switched)
+                {
+                    shown!.Close();
+                    return;
+                }
+
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                    .Invoke(shown, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                    .Invoke(shown, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+            }
+        };
+        using var timer = new System.Windows.Forms.Timer { Interval = 5000 };
+        workflow = new CaptureWorkflow(mode =>
+        {
+            captureCount++;
+            Assert.Equal(CaptureMode.AllScreens, mode);
+            return new Bitmap(100, 100);
+        }, selector =>
+        {
+            shown = selector;
+            selector.ReadText = (image, _) =>
+            {
+                readSize = image.Size;
+                return Task.FromResult(new TextReadResult(TextReadStatus.Success, "Recognized"));
+            };
+            selector.CopyRecognizedText = text => copied = text;
+            timer.Tick += (_, _) => { timedOut = true; timer.Stop(); selector.Close(); };
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                var window = (NativeWindow)typeof(GlobalHotkeyManager).GetField("_window", flags)!.GetValue(manager)!;
+                posted = PostMessage(window.Handle, 0x0312, (IntPtr)42, IntPtr.Zero);
+                if (!posted)
+                {
+                    selector.Close();
+                }
+            });
+            timer.Start();
+            var result = selector.ShowDialog();
+            timer.Stop();
+            return result;
+        });
+        var notifications = new List<string?>();
+        workflow.TextRecognitionCompleted += (_, _, text, _) => notifications.Add(text);
+
+        Assert.False(workflow.TryStartTextRecognition());
+        using var result = await workflow.ExecuteAsync(new AppSettings { OpenTextResultAfterRecognition = true });
+
+        Assert.False(timedOut);
+        Assert.True(posted);
+        Assert.True(switched);
+        Assert.Equal(1, captureCount);
+        Assert.Null(result);
+        Assert.Equal(new Size(30, 25), readSize);
+        Assert.Equal("Recognized", copied);
+        Assert.Equal("Recognized", Assert.Single(notifications));
+        Assert.False(workflow.TryStartTextRecognition());
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, true)]
+    public async Task RecognitionResultIsDeliveredAfterCaptureClosesWhenEnabled(bool enabled, bool recognized, bool direct)
+    {
+        RegionSelectorForm? shown = null;
+        string? copied = null;
+        var source = new Bitmap(100, 100);
+        source.SetPixel(20, 20, Color.Red);
+        var workflow = new CaptureWorkflow(_ => source, selector =>
+        {
+            shown = selector;
+            Assert.Equal(enabled, selector.OpenTextResultAfterRecognition);
+            Assert.Equal("fr-FR", selector.TextRecognitionLanguage);
+            selector.CopyRecognizedText = text => copied = text;
+            selector.ReadText = (_, _) => Task.FromResult(recognized
+                ? new TextReadResult(TextReadStatus.Success, "First\nSecond")
+                : new TextReadResult(TextReadStatus.Empty));
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                if (!direct)
+                {
+                    selector.StartTextRecognition(direct: false);
+                }
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+            });
+            return selector.ShowDialog();
+        });
+        var notifications = new List<(TextReadStatus Status, string? Text, bool SelectorVisible)>();
+        workflow.TextRecognitionCompleted += (_, status, text, copyFailed) =>
+        {
+            Assert.False(copyFailed);
+            Assert.Equal(Color.Red.ToArgb(), source.GetPixel(20, 20).ToArgb());
+            notifications.Add((status, text, shown!.Visible));
+        };
+
+        using var result = await workflow.ExecuteAsync(new AppSettings
+        {
+            CaptureMode = CaptureMode.SelectArea,
+            OpenTextResultAfterRecognition = enabled,
+            TextRecognitionLanguage = "fr-FR",
+        }, recognizeText: direct);
+
+        Assert.Null(result);
+        Assert.Equal(recognized ? "First\nSecond" : null, copied);
+        Assert.Equal((recognized ? TextReadStatus.Success : TextReadStatus.Empty,
+            enabled && recognized ? "First\nSecond" : null, false), Assert.Single(notifications));
+        var notification = Assert.Single(notifications);
+        Assert.Equal(!enabled || !recognized,
+            TextRecognitionFeedbackForm.ShouldShow(notification.Status, copyFailed: false, notification.Text is not null));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ShortcutStartsDirectTextSelectionAndDoesNotCaptureAnImage(bool recognized)
+    {
+        var calls = 0;
+        var notifications = new List<TextReadStatus>();
+        var workflow = new CaptureWorkflow(mode =>
+        {
+            calls++;
+            Assert.Equal(CaptureMode.AllScreens, mode);
+            return new Bitmap(100, 100);
+        }, selector =>
+        {
+            Assert.Equal(Cursors.Cross, selector.Cursor);
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+            Assert.False(bar.Visible);
+            selector.CopyRecognizedText = _ => { };
+            selector.ReadText = (_, _) => Task.FromResult(recognized
+                ? new TextReadResult(TextReadStatus.Success, "Text")
+                : new TextReadResult(TextReadStatus.Empty));
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+            });
+            return selector.ShowDialog();
+        });
+        workflow.TextRecognitionCompleted += (_, status, _, _) => notifications.Add(status);
+
+        using var result = await workflow.ExecuteAsync(new AppSettings
+        {
+            CaptureMode = CaptureMode.ScreenWithCursor,
+            OpenEditorAfterCapture = true,
+        }, documentSessionActive: true, recognizeText: true);
+
+        Assert.Null(result);
+        Assert.Equal(1, calls);
+        Assert.Equal(recognized ? TextReadStatus.Success : TextReadStatus.Empty, Assert.Single(notifications));
+    }
+
+    [Fact]
+    public async Task CancellingDirectTextSelectionDoesNotTriggerCaptureOrFeedback()
+    {
+        var workflow = new CaptureWorkflow(_ => new Bitmap(100, 100), selector =>
+        {
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                var message = Message.Create(selector.Handle, 0x100, (IntPtr)Keys.Escape, IntPtr.Zero);
+                var args = new object[] { message, Keys.Escape };
+                typeof(RegionSelectorForm).GetMethod("ProcessCmdKey", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .Invoke(selector, args);
+            });
+            return selector.ShowDialog();
+        });
+        var notified = false;
+        workflow.TextRecognitionCompleted += (_, _, _, _) => notified = true;
+
+        using var result = await workflow.ExecuteAsync(new AppSettings(), recognizeText: true);
+
+        Assert.Null(result);
+        Assert.False(notified);
+    }
+
+    [Fact]
+    public async Task UnavailableTextRecognitionExitsDirectSelectionAndReportsStatus()
+    {
+        var workflow = new CaptureWorkflow(_ => new Bitmap(100, 100), selector =>
+        {
+            selector.ReadText = (_, _) => Task.FromResult(new TextReadResult(TextReadStatus.Unavailable));
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+            });
+            return selector.ShowDialog();
+        });
+        var notifications = new List<TextReadStatus>();
+        workflow.TextRecognitionCompleted += (_, status, _, _) => notifications.Add(status);
+
+        using var result = await workflow.ExecuteAsync(new AppSettings(), recognizeText: true);
+
+        Assert.Null(result);
+        Assert.Equal(TextReadStatus.Unavailable, Assert.Single(notifications));
+    }
+
+    [Fact]
+    public async Task CancelDuringRecognitionWaitsForReaderAndNeverCopiesText()
+    {
+        var completion = new TaskCompletionSource<TextReadResult>();
+        CancellationToken token = default;
+        var copies = 0;
+        var workflow = new CaptureWorkflow(_ => new Bitmap(100, 100), selector =>
+        {
+            selector.ReadText = (_, cancellation) =>
+            {
+                token = cancellation;
+                return completion.Task;
+            };
+            selector.CopyRecognizedText = _ => copies++;
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+                Assert.True(selector.Visible);
+                var message = Message.Create(selector.Handle, 0x100, (IntPtr)Keys.Escape, IntPtr.Zero);
+                typeof(RegionSelectorForm).GetMethod("ProcessCmdKey", flags)!.Invoke(selector, [message, Keys.Escape]);
+                Assert.True(token.IsCancellationRequested);
+                Assert.True(selector.Visible);
+                selector.Close();
+                Assert.True(selector.Visible);
+                completion.SetResult(new TextReadResult(TextReadStatus.Success, "Text"));
+            });
+            return selector.ShowDialog();
+        });
+        var notifications = new List<TextReadStatus>();
+        workflow.TextRecognitionCompleted += (_, status, _, _) => notifications.Add(status);
+
+        using var result = await workflow.ExecuteAsync(new AppSettings(), recognizeText: true);
+
+        Assert.Null(result);
+        Assert.Equal(0, copies);
+        Assert.Equal(TextReadStatus.Cancelled, Assert.Single(notifications));
+    }
+
+    [Fact]
+    public async Task ClipboardFailurePreservesRecognizedTextForRetry()
+    {
+        var workflow = new CaptureWorkflow(_ => new Bitmap(100, 100), selector =>
+        {
+            selector.ReadText = (_, _) => Task.FromResult(new TextReadResult(TextReadStatus.Success, "Recognized"));
+            selector.CopyRecognizedText = _ => throw new ExternalException();
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+            });
+            return selector.ShowDialog();
+        });
+        var notifications = new List<(TextReadStatus Status, string? Text, bool CopyFailed)>();
+        workflow.TextRecognitionCompleted += (_, status, text, failed) => notifications.Add((status, text, failed));
+
+        using var result = await workflow.ExecuteAsync(new AppSettings
+        {
+            OpenTextResultAfterRecognition = false,
+        }, recognizeText: true);
+
+        Assert.Null(result);
+        Assert.Equal((TextReadStatus.Success, "Recognized", true), Assert.Single(notifications));
+        var notification = Assert.Single(notifications);
+        Assert.True(TextRecognitionFeedbackForm.ShouldShow(notification.Status, notification.CopyFailed, notification.Text is not null));
+    }
+
     [Fact]
     public async Task WindowCaptureUsesExistingDocumentRouting()
     {
@@ -38,8 +478,59 @@ public sealed class CaptureWorkflowTests
     public async Task CancellingWindowSelectionPerformsNoActions()
     {
         var workflow = new CaptureWorkflow(_ => new Bitmap(10, 10), _ => DialogResult.Cancel);
+        var notifications = 0;
+        workflow.TextRecognitionCompleted += (_, _, _, _) => notifications++;
         using var result = await workflow.ExecuteAsync(new AppSettings { CaptureMode = CaptureMode.SelectWindow });
         Assert.Null(result);
+        Assert.Equal(0, notifications);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TextRecognitionNotifiesAfterCaptureClosesWithoutCapturingImage(bool recognized)
+    {
+        RegionSelectorForm? shownSelector = null;
+        var workflow = new CaptureWorkflow(_ => new Bitmap(100, 100), selector =>
+        {
+            shownSelector = selector;
+            selector.CopyRecognizedText = _ => { };
+            selector.ReadText = (_, _) => Task.FromResult(recognized
+                ? new TextReadResult(TextReadStatus.Success, "Text")
+                : new TextReadResult(TextReadStatus.Empty));
+            selector.Shown += (_, _) => selector.BeginInvoke(() =>
+            {
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+                bar.Items.OfType<ToolStripButton>()
+                    .Single(item => item.AccessibleName == AppLocalization.Translate("Ocr.Title")).PerformClick();
+                typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+                typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!
+                    .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+            });
+            return selector.ShowDialog();
+        });
+        var notifications = new List<(Rectangle Area, TextReadStatus Status)>();
+        var selectorVisibleAtNotification = true;
+        workflow.TextRecognitionCompleted += (area, status, _, _) =>
+        {
+            selectorVisibleAtNotification = shownSelector!.Visible;
+            notifications.Add((area, status));
+        };
+
+        using var result = await workflow.ExecuteAsync(new AppSettings
+        {
+            CaptureMode = CaptureMode.SelectArea,
+            OpenEditorAfterCapture = true,
+        });
+
+        Assert.Null(result);
+        Assert.False(selectorVisibleAtNotification);
+        var barScreen = (Rectangle)typeof(RegionSelectorForm)
+            .GetField("_screenUnderCursorAtStart", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(shownSelector)!;
+        Assert.Equal((barScreen, recognized ? TextReadStatus.Success : TextReadStatus.Empty),
+            Assert.Single(notifications));
     }
 
     [Fact]
@@ -359,6 +850,10 @@ public sealed class CaptureWorkflowTests
         Assert.Equal(FontStyle.Bold, settings.LastTextFontStyle);
         Assert.Equal(14, saveCount);
     }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
 
     private static (bool OpenEditor, bool CopyToClipboard, bool SaveToDisk) ResolveActions(
         AppSettings settings,

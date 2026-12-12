@@ -42,6 +42,23 @@ public sealed class TrayApplicationContext : ApplicationContext
         _settings = settings;
         _settingsStore = settingsStore;
         AppLocalization.ApplyCulture(_settings.Language);
+        _captureWorkflow.TextRecognitionCompleted += (screenBounds, status, text, copyFailed) =>
+        {
+            if (TextRecognitionFeedbackForm.ShouldShow(status, copyFailed, text is not null))
+            {
+                new TextRecognitionFeedbackForm(screenBounds, status, copyFailed).Show();
+            }
+            if (text is not null)
+            {
+                var result = new TextRecognitionForm(text, copied: !copyFailed, closeAfterCopy: _settings.CloseTextResultAfterCopy)
+                {
+                    StartPosition = FormStartPosition.Manual,
+                };
+                result.Location = RegionSelectorForm.CenterDialogInWorkingArea(
+                    Screen.FromRectangle(screenBounds).WorkingArea, result.Size);
+                result.ShowInFront();
+            }
+        };
 
         _captureNowIcon = LoadMenuIcon("capture.png");
         _captureNowMenuItem = new ToolStripMenuItem { Image = _captureNowIcon };
@@ -133,11 +150,26 @@ public sealed class TrayApplicationContext : ApplicationContext
                 _settings.EndSessionHotkey.Shift,
                 _settings.EndSessionHotkey.Alt,
                 _settings.EndSessionHotkey.Win),
+            new GlobalHotkeyBinding(
+                GlobalHotkeyCommand.RecognizeText,
+                _settings.TextRecognitionHotkey.Key,
+                _settings.TextRecognitionHotkey.Ctrl,
+                _settings.TextRecognitionHotkey.Shift,
+                _settings.TextRecognitionHotkey.Alt,
+                _settings.TextRecognitionHotkey.Win),
         ]);
         if (failedCommands.Count > 0)
         {
+            var failedNames = failedCommands.Select(command => AppLocalization.Translate(command switch
+            {
+                GlobalHotkeyCommand.Capture => "Tray.CaptureNow",
+                GlobalHotkeyCommand.StartSession => "Settings.StartSessionHotkeyLabel",
+                GlobalHotkeyCommand.EndSession => "Settings.EndSessionHotkeyLabel",
+                GlobalHotkeyCommand.RecognizeText => "Ocr.Title",
+                _ => throw new ArgumentOutOfRangeException(nameof(command)),
+            }));
             _notifyIcon.ShowBalloonTip(3000, AppLocalization.Translate("App.Name"),
-                AppLocalization.Translate("Tray.HotkeyRegisterError"),
+                $"{AppLocalization.Translate("Tray.HotkeyRegisterError")}{Environment.NewLine}{string.Join(", ", failedNames)}",
                 ToolTipIcon.Warning);
         }
     }
@@ -151,6 +183,10 @@ public sealed class TrayApplicationContext : ApplicationContext
                 {
                     countdown.Cancel();
                 }
+                else if (_isCaptureInProgress)
+                {
+                    _captureWorkflow.TryStartCaptureSelection();
+                }
                 else
                 {
                     CaptureScreenshot();
@@ -161,6 +197,20 @@ public sealed class TrayApplicationContext : ApplicationContext
                 break;
             case GlobalHotkeyCommand.EndSession:
                 EndSession();
+                break;
+            case GlobalHotkeyCommand.RecognizeText:
+                if (_captureCountdownCancellation is { } textCountdown)
+                {
+                    textCountdown.Cancel();
+                }
+                else if (_isCaptureInProgress)
+                {
+                    _captureWorkflow.TryStartTextRecognition();
+                }
+                else
+                {
+                    CaptureScreenshot(CaptureMode.SelectArea, recognizeText: true);
+                }
                 break;
         }
     }
@@ -311,7 +361,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         CaptureScreenshot(null);
     }
 
-    private async void CaptureScreenshot(CaptureMode? captureModeOverride)
+    private async void CaptureScreenshot(CaptureMode? captureModeOverride, bool recognizeText = false)
     {
         if (_isCaptureInProgress)
         {
@@ -351,7 +401,8 @@ public sealed class TrayApplicationContext : ApplicationContext
                     {
                         _captureCountdownCancellation = null;
                     }
-                });
+                },
+                recognizeText: recognizeText);
             if (settings.LastCaptureTool != previousCaptureTool && ReferenceEquals(settings, _settings))
             {
                 _settingsStore.Save(_settings);
@@ -460,7 +511,11 @@ public sealed class TrayApplicationContext : ApplicationContext
             takeBitmapOwnership,
             _settings.DefaultScreenshotFormat,
             _documentSession is not null,
-            _settings.CloseEditorAfterDocumentSend);
+            _settings.CloseEditorAfterDocumentSend)
+        {
+            CloseTextResultAfterCopy = _settings.CloseTextResultAfterCopy,
+            TextRecognitionLanguage = _settings.TextRecognitionLanguage,
+        };
         var captureAgain = false;
         editor.NewCaptureRequested += () => captureAgain = true;
         editor.SendToDocumentRequested += AddImageToDocumentAsync;
@@ -703,6 +758,7 @@ public sealed class TrayApplicationContext : ApplicationContext
             foreach (var editor in _openEditors)
             {
                 editor.SetDocumentSessionState(_documentSession is not null, _settings.CloseEditorAfterDocumentSend);
+                editor.TextRecognitionLanguage = _settings.TextRecognitionLanguage;
             }
             RegisterHotkeys();
         };

@@ -141,6 +141,9 @@
   <data name="Welcome.CapabilityAnnotate" xml:space="preserve">
     <value>- Highlight, draw, add text, and hide information with masks or local OCR suggestions.</value>
   </data>
+  <data name="Welcome.CapabilityTextRecognition" xml:space="preserve">
+    <value>- Recognize text locally in a selected area and copy it automatically.</value>
+  </data>
   <data name="Welcome.CapabilityShare" xml:space="preserve">
     <value>- Copy or save images, open them in the editor, or collect captures in a Word document.</value>
   </data>
@@ -728,4 +731,26 @@
   <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>Select window</value></data>
   <data name="Capture.Window.Title" xml:space="preserve"><value>Select window</value></data>
   <data name="Capture.Window.Unavailable" xml:space="preserve"><value>The window is unavailable or cannot be captured. Select another window or try again.</value></data>
+  <data name="Ocr.Title" xml:space="preserve"><value>Recognize text</value></data>
+  <data name="Ocr.Scanning" xml:space="preserve"><value>Recognizing text locally...</value></data>
+  <data name="Ocr.Complete" xml:space="preserve"><value>Text recognized. Review before copying.</value></data>
+  <data name="Ocr.Empty" xml:space="preserve"><value>No text was recognized in the image.</value></data>
+  <data name="Ocr.Unavailable" xml:space="preserve"><value>OCR is unavailable. Check the recognition language and install OCR support in Windows settings. For automatic selection, add the language to your preferred languages.</value></data>
+  <data name="Settings.OcrLanguage" xml:space="preserve"><value>Recognition language:</value></data>
+  <data name="Settings.OcrLanguageAutomatic" xml:space="preserve"><value>Automatic (Windows preferred languages)</value></data>
+  <data name="Settings.OcrLanguageUnavailable" xml:space="preserve"><value>{0} (unavailable)</value></data>
+  <data name="Settings.OcrLanguagesLoadFailed" xml:space="preserve"><value>Windows OCR languages could not be loaded. The current setting will be kept.</value></data>
+  <data name="Ocr.Error" xml:space="preserve"><value>Text recognition failed. Please try again.</value></data>
+  <data name="Ocr.Cancelling" xml:space="preserve"><value>Cancelling recognition...</value></data>
+  <data name="Ocr.Cancelled" xml:space="preserve"><value>Recognition cancelled.</value></data>
+  <data name="Ocr.Copy" xml:space="preserve"><value>Copy text</value></data>
+  <data name="Ocr.Copied" xml:space="preserve"><value>Text copied.</value></data>
+  <data name="Ocr.Modified" xml:space="preserve"><value>Text edited. Copy it to update the clipboard.</value></data>
+  <data name="Ocr.RecognizedAndCopied" xml:space="preserve"><value>Text recognized and copied.</value></data>
+  <data name="Ocr.CopyError" xml:space="preserve"><value>Could not copy text to the clipboard.</value></data>
+  <data name="Ocr.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Ocr.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Settings.OpenTextResultAfterRecognition" xml:space="preserve"><value>Open the editor after recognizing text</value></data>
+  <data name="Settings.TextRecognitionGroup" xml:space="preserve"><value>Text recognition</value></data>
+  <data name="Settings.CloseTextResultAfterCopy" xml:space="preserve"><value>Close the editor after copying text</value></data>
 </root>
