@@ -169,6 +169,7 @@ public sealed class EditorForm : Form
         Filled,
         Pixelated,
         AutomaticMask,
+        RecognizeText,
         DocumentSession,
         Undo,
         Redo,
@@ -335,6 +336,9 @@ public sealed class EditorForm : Form
     public event Action<string, float, FontStyle>? TextFormattingChanged;
     public event Action<int>? HighlightWidthChanged;
     public event Action<int>? LineWidthChanged;
+
+    internal bool CloseTextResultAfterCopy = true;
+    internal string TextRecognitionLanguage = AppLocalization.SystemLanguageCode;
 
     public EditorForm(Bitmap bitmap, string initialFolder, MaskMode maskMode = MaskMode.Pixelate, bool showToolLabels = true, bool closeAfterCopyOrSave = false, EditTool initialTool = EditTool.Freehand, bool saveWithoutPrompt = false, bool autoCloseWhenInactive = false, int inactivityTimeoutSeconds = 30, string textFontFamily = "Segoe UI", float textFontSize = 12F, FontStyle textFontStyle = FontStyle.Regular, int highlightWidth = 18, int lineColorArgb = -65536, int textColorArgb = -65536, int? fillColorArgb = null, int maskPixelSize = 6, bool showWithoutActivation = false, int highlightColorArgb = -256, int maskColorArgb = -65536, int counterSize = ImageEditingService.CounterMarkerDiameter, int counterTextColorArgb = -65536, int counterCircleColorArgb = -65536, int lineWidth = ImageEditingService.AnnotationPenWidth, bool takeBitmapOwnership = false, ScreenshotFileFormat defaultScreenshotFormat = ScreenshotFileFormat.Png, bool documentSessionActive = false, bool closeAfterDocumentSend = false)
     {
@@ -887,6 +891,18 @@ public sealed class EditorForm : Form
             Close();
         };
 
+        var btnRecognizeText = CreateStandardToolButton(
+            AppLocalization.Translate("Ocr.Title"),
+            ToolIconKind.RecognizeText,
+            Color.Black);
+        btnRecognizeText.Click += (_, _) =>
+        {
+            using var dialog = new TextRecognitionForm((Bitmap)_workingBitmap.Clone(),
+                readText: (image, token) => WindowsTextReader.ReadAsync(image, TextRecognitionLanguage, token),
+                closeAfterCopy: CloseTextResultAfterCopy);
+            dialog.ShowDialog(this);
+        };
+
         _btnSaveAs = CreateStandardToolButton(
             AppLocalization.Translate("Editor.SaveAs"),
             ToolIconKind.Save,
@@ -936,6 +952,7 @@ public sealed class EditorForm : Form
         };
         toolStrip.Items.AddRange([
             btnNewCapture,
+            btnRecognizeText,
             _centerToolsSpacer,
             _btnDrawing,
             _btnDrawingDropdown,
@@ -1391,6 +1408,7 @@ public sealed class EditorForm : Form
             ToolIconKind.Filled => "Aprint.Resources.Icons.filled.png",
             ToolIconKind.Pixelated => "Aprint.Resources.Icons.pixelated.png",
             ToolIconKind.AutomaticMask => "Aprint.Resources.Icons.automaticmask.png",
+            ToolIconKind.RecognizeText => "Aprint.Resources.Icons.converttext.png",
             ToolIconKind.DocumentSession => "Aprint.Resources.Icons.documentsession.png",
             ToolIconKind.Undo => "Aprint.Resources.Icons.undo.png",
             ToolIconKind.Redo => "Aprint.Resources.Icons.redo.png",

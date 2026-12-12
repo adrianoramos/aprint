@@ -13,7 +13,9 @@ internal sealed class GettingStartedForm : Form
     public GettingStartedForm(AppSettings settings, Action openSettings)
     {
         Text = AppLocalization.Translate("Welcome.Title");
-        ClientSize = new Size(540, 520);
+        var workingArea = Screen.FromPoint(Cursor.Position).WorkingArea;
+        var frameHeight = SystemInformation.CaptionHeight + (2 * SystemInformation.FixedFrameBorderSize.Height);
+        ClientSize = new Size(540, Math.Min(580, workingArea.Height - frameHeight));
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
@@ -24,7 +26,8 @@ internal sealed class GettingStartedForm : Form
 
         var content = new FlowLayoutPanel
         {
-            Bounds = new Rectangle(12, 12, 516, 452),
+            Bounds = new Rectangle(12, 12, 516, ClientSize.Height - 68),
+            AutoScroll = true,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
         };
@@ -33,6 +36,7 @@ internal sealed class GettingStartedForm : Form
         content.Controls.Add(CreateLabel("Welcome.CapabilitiesHeading", 11F, FontStyle.Bold, 4));
         content.Controls.Add(CreateLabel("Welcome.CapabilityCapture", 9F, FontStyle.Regular, 2));
         content.Controls.Add(CreateLabel("Welcome.CapabilityAnnotate", 9F, FontStyle.Regular, 2));
+        content.Controls.Add(CreateLabel("Welcome.CapabilityTextRecognition", 9F, FontStyle.Regular, 2));
         content.Controls.Add(CreateLabel("Welcome.CapabilityShare", 9F, FontStyle.Regular, 10));
         content.Controls.Add(CreateLabel("Welcome.TrayHeading", 11F, FontStyle.Bold, 4));
         content.Controls.Add(CreateLabel("Welcome.TrayText", 9F, FontStyle.Regular, 10));
@@ -153,6 +157,7 @@ internal sealed class GettingStartedForm : Form
             ? FormatKey(captureKey)
             : FormatHotkey(captureKey, settings.HotkeyCtrl, settings.HotkeyShift, settings.HotkeyAlt, settings.HotkeyWin);
         AddShortcutRow(table, "Welcome.ShortcutCapture", captureShortcut);
+        AddShortcutRow(table, "Ocr.Title", FormatHotkey(settings.TextRecognitionHotkey));
         AddShortcutRow(table, "Welcome.ShortcutComplete", "Enter");
         AddShortcutRow(table, "Welcome.ShortcutEditor", "Ctrl+Enter");
         AddShortcutRow(table, "Welcome.ShortcutCopy", "Ctrl+C");

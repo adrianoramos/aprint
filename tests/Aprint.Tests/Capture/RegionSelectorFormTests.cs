@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Aprint.Features.Capture;
 using Aprint.Features.Editor;
 using Aprint.Features.Settings;
@@ -8,6 +9,454 @@ namespace Aprint.Tests.Capture;
 [Collection("Localization")]
 public sealed class RegionSelectorFormTests
 {
+    [Fact]
+    public void CaptureShortcutSwitchesIdleRecognitionToAreaSelectionAndRestoresFocus()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.StartTextRecognition(direct: true);
+        selector.Show();
+        using var otherWindow = new Form();
+        otherWindow.Show();
+        otherWindow.Activate();
+        Assert.True(otherWindow.Focus());
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+
+        Assert.True(selector.TryStartCaptureSelectionFromShortcut());
+        Assert.False(selector.TryStartCaptureSelectionFromShortcut());
+        Assert.True(bar.Visible);
+        Assert.Equal(Cursors.Default, selector.Cursor);
+        var focus = GetFocus();
+        Assert.Equal(selector, Control.FromHandle(focus)?.FindForm());
+        Assert.True(PostMessage(focus, 0x0100, (IntPtr)Keys.Escape, IntPtr.Zero));
+        System.Windows.Forms.Application.DoEvents();
+        Assert.False(selector.Visible);
+        Assert.Null(selector.SelectedRegion);
+        Assert.Null(selector.TextRecognitionFeedback);
+    }
+
+    [Fact]
+    public void CaptureShortcutDoesNotInterruptTextSelectionOrRecognition()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        var completion = new TaskCompletionSource<TextReadResult>();
+        var reads = 0;
+        selector.ReadText = (_, _) => { reads++; return completion.Task; };
+        selector.StartTextRecognition(direct: true);
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var down = typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!;
+        var move = typeof(RegionSelectorForm).GetMethod("OnMouseMove", flags)!;
+        var up = typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!;
+        var selectionField = typeof(RegionSelectorForm).GetField("_selection", flags)!;
+        down.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+        move.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 0, 40, 35, 0)]);
+        var selection = (Rectangle)selectionField.GetValue(selector)!;
+
+        Assert.False(selector.TryStartCaptureSelectionFromShortcut());
+        Assert.Equal(selection, selectionField.GetValue(selector));
+        up.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+        Assert.Equal(1, reads);
+        Assert.False(selector.TryStartCaptureSelectionFromShortcut());
+        Assert.Equal(selection, selectionField.GetValue(selector));
+
+        completion.SetResult(new TextReadResult(TextReadStatus.Empty));
+        System.Windows.Forms.Application.DoEvents();
+    }
+
+    [Fact]
+    public void SwitchingFromWindowCaptureToTextAndBackResetsWindowButton()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+        var windowButton = bar.Items.OfType<ToolStripButton>()
+            .Single(button => button.Text == AppLocalization.Translate("Settings.CaptureSelectWindow"));
+        windowButton.PerformClick();
+        Assert.True(windowButton.Checked);
+
+        Assert.True(selector.TryStartTextRecognitionFromShortcut());
+        Assert.True(selector.TryStartCaptureSelectionFromShortcut());
+
+        Assert.True(bar.Visible);
+        Assert.False(windowButton.Checked);
+        Assert.False((bool)typeof(RegionSelectorForm).GetField("_windowSelectionMode", flags)!.GetValue(selector)!);
+    }
+
+    [Fact]
+    public void RecognitionShortcutRestoresFocusWithoutMouseClick()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        using var otherWindow = new Form();
+        otherWindow.Show();
+        otherWindow.Activate();
+        Assert.True(otherWindow.Focus());
+
+        Assert.True(selector.TryStartTextRecognitionFromShortcut());
+        var focus = GetFocus();
+        Assert.Equal(selector, Control.FromHandle(focus)?.FindForm());
+        Assert.True(PostMessage(focus, 0x0100, (IntPtr)Keys.Escape, IntPtr.Zero));
+        System.Windows.Forms.Application.DoEvents();
+
+        Assert.False(selector.Visible);
+        Assert.Null(selector.SelectedRegion);
+        Assert.Null(selector.TextRecognitionFeedback);
+    }
+
+    [Fact]
+    public void RecognitionShortcutKeepsKeyboardFocusForImmediateEscape()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+        var switched = false;
+        var barFocused = false;
+        var focusOnSelector = false;
+        var posted = false;
+        var timedOut = false;
+        using var timer = new System.Windows.Forms.Timer { Interval = 3000 };
+        timer.Tick += (_, _) => { timedOut = true; timer.Stop(); selector.Close(); };
+        selector.Shown += (_, _) => selector.BeginInvoke(() =>
+        {
+            selector.Activate();
+            barFocused = bar.Focus();
+            switched = selector.TryStartTextRecognitionFromShortcut();
+            var focus = GetFocus();
+            focusOnSelector = Control.FromHandle(focus)?.FindForm() == selector;
+            if (!focusOnSelector)
+            {
+                selector.Close();
+                return;
+            }
+            posted = PostMessage(focus, 0x0100, (IntPtr)Keys.Escape, IntPtr.Zero);
+            if (!posted)
+            {
+                selector.Close();
+            }
+        });
+
+        timer.Start();
+        selector.ShowDialog();
+        timer.Stop();
+
+        Assert.False(timedOut);
+        Assert.True(barFocused);
+        Assert.True(switched);
+        Assert.True(focusOnSelector);
+        Assert.True(posted);
+        Assert.Null(selector.SelectedRegion);
+        Assert.Null(selector.TextRecognitionFeedback);
+    }
+
+    [Fact]
+    public void DirectRecognitionHasKeyboardFocusForImmediateEscape()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.StartTextRecognition(direct: true);
+        var posted = false;
+        var focused = false;
+        var timedOut = false;
+        using var timer = new System.Windows.Forms.Timer { Interval = 3000 };
+        timer.Tick += (_, _) => { timedOut = true; timer.Stop(); selector.Close(); };
+        selector.Shown += (_, _) => selector.BeginInvoke(() =>
+        {
+            var focus = GetFocus();
+            focused = Control.FromHandle(focus)?.FindForm() == selector;
+            if (focused)
+            {
+                posted = PostMessage(focus, 0x0100, (IntPtr)Keys.Escape, IntPtr.Zero);
+            }
+            if (!posted)
+            {
+                selector.Close();
+            }
+        });
+
+        timer.Start();
+        selector.ShowDialog();
+        timer.Stop();
+
+        Assert.False(timedOut);
+        Assert.True(focused);
+        Assert.True(posted);
+        Assert.Null(selector.SelectedRegion);
+        Assert.Null(selector.TextRecognitionFeedback);
+    }
+
+    [Fact]
+    public void RecognitionShortcutSwitchesEmptyCaptureAndEscapeCancels()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+
+        Assert.True(selector.TryStartTextRecognitionFromShortcut());
+        Assert.False(bar.Visible);
+        Assert.Equal(Cursors.Cross, selector.Cursor);
+        Assert.False(selector.TryStartTextRecognitionFromShortcut());
+
+        var args = new object[] { new Message(), Keys.Escape };
+        Assert.True((bool)typeof(RegionSelectorForm).GetMethod("ProcessCmdKey", flags)!.Invoke(selector, args)!);
+        Assert.False(selector.Visible);
+        Assert.Null(selector.SelectedRegion);
+        Assert.Null(selector.TextRecognitionFeedback);
+    }
+
+    [Fact]
+    public void RecognitionShortcutDoesNotDiscardActiveOrCompletedSelection()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var down = typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!;
+        var move = typeof(RegionSelectorForm).GetMethod("OnMouseMove", flags)!;
+        var up = typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!;
+        var selectionField = typeof(RegionSelectorForm).GetField("_selection", flags)!;
+        down.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+        move.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 0, 40, 35, 0)]);
+        var selection = (Rectangle)selectionField.GetValue(selector)!;
+
+        Assert.False(selector.TryStartTextRecognitionFromShortcut());
+        Assert.Equal(selection, selectionField.GetValue(selector));
+
+        up.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+        Assert.False(selector.TryStartTextRecognitionFromShortcut());
+        Assert.Equal(selection, selectionField.GetValue(selector));
+    }
+
+    [Fact]
+    public void RecognitionShortcutCancelsFromWindowSelection()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+        var windowButton = bar.Items.OfType<ToolStripButton>()
+            .Single(button => button.Text == AppLocalization.Translate("Settings.CaptureSelectWindow"));
+        windowButton.PerformClick();
+        Assert.True(windowButton.Checked);
+
+        typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+            .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+        Assert.False(selector.TryStartTextRecognitionFromShortcut());
+        typeof(RegionSelectorForm).GetField("_windowMouseDown", flags)!.SetValue(selector, false);
+        selector.Capture = false;
+        Assert.True(selector.TryStartTextRecognitionFromShortcut());
+        var args = new object[] { new Message(), Keys.Escape };
+        Assert.True((bool)typeof(RegionSelectorForm).GetMethod("ProcessCmdKey", flags)!.Invoke(selector, args)!);
+
+        Assert.False(selector.Visible);
+        Assert.Null(selector.SelectedRegion);
+        Assert.Null(selector.TextRecognitionFeedback);
+    }
+
+    [Fact]
+    public void EscapeCancelsTextRegionSelectionWithoutClosingCapture()
+    {
+        using var bitmap = new Bitmap(40, 40);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var selecting = typeof(RegionSelectorForm).GetField("_selectingTextRecognitionRegion", flags)!;
+        var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+        var recognizeButton = bar.Items.OfType<ToolStripButton>()
+            .Single(button => button.AccessibleName == AppLocalization.Translate("Ocr.Title"));
+
+        recognizeButton.PerformClick();
+
+        Assert.True((bool)selecting.GetValue(selector)!);
+        Assert.False(bar.Visible);
+        Assert.Equal(Cursors.Cross, selector.Cursor);
+        typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!
+            .Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 5, 5, 0)]);
+        Assert.True((bool)typeof(RegionSelectorForm).GetField("_isSelecting", flags)!.GetValue(selector)!);
+        var arguments = new object[] { new Message(), Keys.Escape };
+
+        var handled = (bool)typeof(RegionSelectorForm).GetMethod("ProcessCmdKey", flags)!.Invoke(selector, arguments)!;
+
+        Assert.True(handled);
+        Assert.False((bool)selecting.GetValue(selector)!);
+        Assert.True(bar.Visible);
+        Assert.True(selector.Visible);
+    }
+
+    [Fact]
+    public void TextRecognitionUsesCrossCursorAndStartsWhenSelectionIsReleased()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var bar = (ToolStrip)typeof(RegionSelectorForm).GetField("_screenSelectionBar", flags)!.GetValue(selector)!;
+        var button = bar.Items.OfType<ToolStripButton>()
+            .Single(item => item.AccessibleName == AppLocalization.Translate("Ocr.Title"));
+        var calls = new List<Size>();
+        var completion = new TaskCompletionSource<TextReadResult>();
+        selector.ReadText = (image, _) => { calls.Add(image.Size); return completion.Task; };
+        var down = typeof(RegionSelectorForm).GetMethod("OnMouseDown", flags)!;
+        var move = typeof(RegionSelectorForm).GetMethod("OnMouseMove", flags)!;
+        var up = typeof(RegionSelectorForm).GetMethod("OnMouseUp", flags)!;
+
+        button.PerformClick();
+        move.Invoke(selector, [new MouseEventArgs(MouseButtons.None, 0, 10, 10, 0)]);
+        Assert.Equal(Cursors.Cross, selector.Cursor);
+
+        down.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+        up.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 11, 11, 0)]);
+        Assert.Empty(calls);
+        Assert.Equal(Cursors.Cross, selector.Cursor);
+
+        down.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 10, 10, 0)]);
+        move.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 0, 40, 35, 0)]);
+        Assert.Empty(calls);
+        Assert.Equal(Cursors.Cross, selector.Cursor);
+        using var rendered = new Bitmap(100, 100);
+        using (var graphics = Graphics.FromImage(rendered))
+        using (var paint = new PaintEventArgs(graphics, new Rectangle(0, 0, 100, 100)))
+        {
+            typeof(RegionSelectorForm).GetMethod("OnPaint", flags)!.Invoke(selector, [paint]);
+        }
+        Assert.NotEqual(Color.White.ToArgb(), rendered.GetPixel(25, 7).ToArgb());
+        up.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 40, 35, 0)]);
+
+        Assert.Equal(new Size(30, 25), Assert.Single(calls));
+        Assert.Equal(new Rectangle(10, 10, 30, 25), (Rectangle)typeof(RegionSelectorForm).GetField("_selection", flags)!.GetValue(selector)!);
+        Assert.False(bar.Visible);
+        Assert.Equal(Cursors.WaitCursor, selector.Cursor);
+        Assert.False(selector.TryStartTextRecognitionFromShortcut());
+        Assert.False(((ToolStrip)typeof(RegionSelectorForm).GetField("_actionBar", flags)!.GetValue(selector)!).Visible);
+        Assert.Null(selector.TextRecognitionFeedback);
+        using (var flashImage = new Bitmap(100, 100))
+        using (var graphics = Graphics.FromImage(flashImage))
+        using (var paint = new PaintEventArgs(graphics, new Rectangle(0, 0, 100, 100)))
+        {
+            typeof(RegionSelectorForm).GetMethod("OnPaint", flags)!.Invoke(selector, [paint]);
+            Assert.Equal(Color.FromArgb(0, 210, 170).ToArgb(), flashImage.GetPixel(9, 20).ToArgb());
+        }
+        var timer = (System.Windows.Forms.Timer)typeof(RegionSelectorForm).GetField("_sendToEditorFlashTimer", flags)!.GetValue(selector)!;
+        Assert.True(timer.Enabled);
+        var flashVisible = (bool)typeof(RegionSelectorForm).GetField("_sendToEditorFlashVisible", flags)!.GetValue(selector)!;
+        typeof(System.Windows.Forms.Timer).GetMethod("OnTick", flags)!.Invoke(timer, [EventArgs.Empty]);
+        Assert.NotEqual(flashVisible, (bool)typeof(RegionSelectorForm).GetField("_sendToEditorFlashVisible", flags)!.GetValue(selector)!);
+        down.Invoke(selector, [new MouseEventArgs(MouseButtons.Left, 1, 50, 50, 0)]);
+        Assert.Equal(new Rectangle(10, 10, 30, 25), (Rectangle)typeof(RegionSelectorForm).GetField("_selection", flags)!.GetValue(selector)!);
+        Assert.DoesNotContain(System.Windows.Forms.Application.OpenForms.Cast<Form>(), form => form is TextRecognitionForm);
+        completion.SetResult(new TextReadResult(TextReadStatus.Empty));
+        System.Windows.Forms.Application.DoEvents();
+    }
+
+    [Fact]
+    public void TextRecognitionStartsOnNativeMouseRelease()
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        selector.Show();
+        var bar = (ToolStrip)typeof(RegionSelectorForm)
+            .GetField("_screenSelectionBar", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(selector)!;
+        var button = bar.Items.OfType<ToolStripButton>()
+            .Single(item => item.AccessibleName == AppLocalization.Translate("Ocr.Title"));
+        var calls = new List<Size>();
+        var completion = new TaskCompletionSource<TextReadResult>();
+        selector.ReadText = (image, _) => { calls.Add(image.Size); return completion.Task; };
+        button.PerformClick();
+
+        SendMessage(selector.Handle, 0x0201, new IntPtr(1), MousePoint(10, 10));
+        SendMessage(selector.Handle, 0x0200, new IntPtr(1), MousePoint(40, 35));
+        Assert.Empty(calls);
+        SendMessage(selector.Handle, 0x0202, IntPtr.Zero, MousePoint(40, 35));
+
+        Assert.Equal(new Size(30, 25), Assert.Single(calls));
+        completion.SetResult(new TextReadResult(TextReadStatus.Empty));
+        System.Windows.Forms.Application.DoEvents();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TextSelectionClosesModalCaptureWithResultOnRelease(bool recognized)
+    {
+        using var bitmap = new Bitmap(100, 100);
+        using var selector = new RegionSelectorForm(bitmap);
+        var barScreen = (Rectangle)typeof(RegionSelectorForm)
+            .GetField("_screenUnderCursorAtStart", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(selector)!;
+        var bar = (ToolStrip)typeof(RegionSelectorForm)
+            .GetField("_screenSelectionBar", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(selector)!;
+        var button = bar.Items.OfType<ToolStripButton>()
+            .Single(item => item.AccessibleName == AppLocalization.Translate("Ocr.Title"));
+        string? copied = null;
+        Size? sourceSize = null;
+        selector.CopyRecognizedText = text => copied = text;
+        selector.ReadText = (source, _) =>
+        {
+            sourceSize = source.Size;
+            return Task.FromResult(recognized
+                ? new TextReadResult(TextReadStatus.Success, "Recognized")
+                : new TextReadResult(TextReadStatus.Empty));
+        };
+        var timedOut = false;
+        using var timer = new System.Windows.Forms.Timer { Interval = 5000 };
+        timer.Tick += (_, _) =>
+        {
+            timedOut = true;
+            timer.Stop();
+            System.Windows.Forms.Application.OpenForms.OfType<TextRecognitionForm>().SingleOrDefault()?.Close();
+            selector.Close();
+        };
+        selector.Shown += (_, _) => selector.BeginInvoke(() =>
+        {
+            var buttonPoint = new Point(button.Bounds.Left + button.Bounds.Width / 2, button.Bounds.Top + button.Bounds.Height / 2);
+            SendMessage(bar.Handle, 0x0201, new IntPtr(1), MousePoint(buttonPoint.X, buttonPoint.Y));
+            SendMessage(bar.Handle, 0x0202, IntPtr.Zero, MousePoint(buttonPoint.X, buttonPoint.Y));
+            SendMessage(selector.Handle, 0x0201, new IntPtr(1), MousePoint(10, 10));
+            SendMessage(selector.Handle, 0x0200, new IntPtr(1), MousePoint(40, 35));
+            SendMessage(selector.Handle, 0x0202, IntPtr.Zero, MousePoint(40, 35));
+        });
+        timer.Start();
+        var result = selector.ShowDialog();
+        timer.Stop();
+
+        Assert.False(timedOut);
+        Assert.Equal(DialogResult.Cancel, result);
+        Assert.False(selector.Visible);
+        Assert.Equal(new Size(30, 25), sourceSize);
+        Assert.Equal(recognized ? "Recognized" : null, copied);
+        Assert.Equal((barScreen, recognized ? TextReadStatus.Success : TextReadStatus.Empty),
+            selector.TextRecognitionFeedback);
+    }
+
+    [Fact]
+    public void TextResultIsCenteredWithinSelectedMonitor()
+    {
+        var area = new Rectangle(-1920, 100, 1920, 1040);
+        Assert.Equal(new Point(-1285, 395),
+            RegionSelectorForm.CenterDialogInWorkingArea(area, new Size(650, 450)));
+        Assert.Equal(area.Location, RegionSelectorForm.CenterDialogInWorkingArea(area, new Size(2500, 1200)));
+    }
+
+    private static IntPtr MousePoint(int x, int y) => new(x | (y << 16));
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetFocus();
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessage(IntPtr handle, int message, IntPtr wParam, IntPtr lParam);
+
     [Fact]
     public void WindowModeHighlightsTheWindowUnderThePointerAndClearsPreviousHighlight()
     {
@@ -514,7 +963,7 @@ public sealed class RegionSelectorFormTests
             1);
         Assert.Equal(cursorScreenBounds.Top - virtualBounds.Top + 12, screenSelectionBar.Top);
         var hasMultipleScreens = Screen.AllScreens.Length > 1;
-        Assert.Equal(hasMultipleScreens ? Screen.AllScreens.Length + 2 : 2, buttons.Length);
+        Assert.Equal(hasMultipleScreens ? Screen.AllScreens.Length + 3 : 3, buttons.Length);
         var fullScreenButton = Assert.Single(buttons, button => button.Text == AppLocalization.Translate("Capture.Region.FullScreen"));
         Assert.NotNull(fullScreenButton.Image);
         Assert.Equal(ToolStripItemDisplayStyle.ImageAndText, fullScreenButton.DisplayStyle);
@@ -554,7 +1003,7 @@ public sealed class RegionSelectorFormTests
             .GetValue(selector)!;
         if (Screen.AllScreens.Length == 1)
         {
-            Assert.Equal(2, screenSelectionBar.Items.OfType<ToolStripButton>().Count());
+            Assert.Equal(3, screenSelectionBar.Items.OfType<ToolStripButton>().Count());
             return;
         }
         var cursorScreenBounds = (Rectangle)typeof(RegionSelectorForm)
@@ -614,6 +1063,7 @@ public sealed class RegionSelectorFormTests
                 .Where(index => index != currentScreenIndex + 1)
                 .Select(index => $"{AppLocalization.Translate("Capture.Region.Screen")} {index}"));
         }
+        expectedLabels.Add(AppLocalization.Translate("Ocr.Title"));
 
         var buttons = screenSelectionBar.Items.OfType<ToolStripButton>().ToArray();
         var expectedTooltips = new List<string> { AppLocalization.Translate("Capture.Region.FullScreenTooltip"), AppLocalization.Translate("Capture.Window.Title") };
@@ -624,20 +1074,24 @@ public sealed class RegionSelectorFormTests
                 .Where(index => index != currentScreenIndex + 1)
                 .Select(index => AppLocalization.Format("Capture.Region.ScreenTooltip", index)));
         }
+        expectedTooltips.Add(AppLocalization.Translate("Ocr.Title"));
         Assert.Equal(expectedTooltips, buttons.Select(button => button.ToolTipText));
         Assert.Equal(expectedLabels, buttons.Select(button => button.AccessibleName));
         var expectedTexts = expectedLabels.Take(screenCount > 1 ? 3 : 2).Concat(Enumerable.Range(1, screenCount)
             .Where(index => screenCount > 1 && index != currentScreenIndex + 1)
-            .Select(index => showToolLabels ? $"{AppLocalization.Translate("Capture.Region.Screen")} {index}" : $"{index}"));
+            .Select(index => showToolLabels ? $"{AppLocalization.Translate("Capture.Region.Screen")} {index}" : $"{index}"))
+            .Append(AppLocalization.Translate("Ocr.Title"));
         Assert.Equal(expectedTexts, buttons.Select(button => button.Text));
-        Assert.Equal(screenCount > 1 ? 1 : 0, screenSelectionBar.Items.OfType<ToolStripSeparator>().Count());
+        Assert.Equal(screenCount > 1 ? 2 : 1, screenSelectionBar.Items.OfType<ToolStripSeparator>().Count());
+        Assert.Same(buttons[^1], screenSelectionBar.Items[screenSelectionBar.Items.Count - 1]);
         for (var index = 0; index < buttons.Length; index++)
         {
             var button = buttons[index];
             Assert.True(button.AutoSize);
-            Assert.Equal(index >= 3 ? new Padding(3, 3, 3, 3) : new Padding(8, 3, 8, 3), button.Padding);
+            var isNumberedScreen = index >= 3 && index < buttons.Length - 1;
+            Assert.Equal(isNumberedScreen ? new Padding(3, 3, 3, 3) : new Padding(8, 3, 8, 3), button.Padding);
             Assert.NotNull(button.Image);
-            Assert.Equal(showToolLabels || index >= 3 ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Image, button.DisplayStyle);
+            Assert.Equal(showToolLabels || isNumberedScreen ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Image, button.DisplayStyle);
             Assert.Equal(ContentAlignment.MiddleCenter, button.ImageAlign);
             Assert.Equal(ContentAlignment.MiddleCenter, button.TextAlign);
             Assert.Equal(TextImageRelation.ImageBeforeText, button.TextImageRelation);
@@ -657,7 +1111,7 @@ public sealed class RegionSelectorFormTests
             .GetValue(selector)!;
         if (Screen.AllScreens.Length == 1)
         {
-            Assert.Equal(2, screenSelectionBar.Items.OfType<ToolStripButton>().Count());
+            Assert.Equal(3, screenSelectionBar.Items.OfType<ToolStripButton>().Count());
             return;
         }
         var currentScreenButton = screenSelectionBar.Items
@@ -698,7 +1152,7 @@ public sealed class RegionSelectorFormTests
                 .GetMethod("CreateScreenSelectionBar", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .Invoke(selector, new object[] { screens })!;
 
-            Assert.Equal(new[] { fullScreenTooltip, AppLocalization.Translate("Capture.Window.Title"), currentScreenTooltip, numberedScreenTooltip },
+            Assert.Equal(new[] { fullScreenTooltip, AppLocalization.Translate("Capture.Window.Title"), currentScreenTooltip, numberedScreenTooltip, AppLocalization.Translate("Ocr.Title") },
                 bar.Items.OfType<ToolStripButton>().Select(button => button.ToolTipText));
         }
         finally
@@ -731,7 +1185,7 @@ public sealed class RegionSelectorFormTests
         using var rendered = new Bitmap(bar.Width, bar.Height);
         bar.DrawToBitmap(rendered, new Rectangle(Point.Empty, rendered.Size));
 
-        foreach (var button in bar.Items.OfType<ToolStripButton>().Skip(3))
+        foreach (var button in bar.Items.OfType<ToolStripButton>().Skip(3).SkipLast(1))
         {
             Assert.True(imageBounds.ContainsKey(button));
             Assert.True(textBounds.ContainsKey(button));

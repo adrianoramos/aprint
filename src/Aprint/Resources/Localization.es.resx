@@ -11,6 +11,7 @@
   <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>Qué puedes hacer</value></data>
   <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- Captura una pantalla completa o selecciona un área, incluso en varios monitores.</value></data>
   <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- Resalta, dibuja, añade texto y oculta información con máscaras o sugerencias de OCR local.</value></data>
+  <data name="Welcome.CapabilityTextRecognition" xml:space="preserve"><value>- Reconoce texto localmente en un área seleccionada y cópialo automáticamente.</value></data>
   <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- Copia o guarda imágenes, ábrelas en el editor o reúne capturas en un documento de Word.</value></data>
   <data name="Welcome.TrayHeading" xml:space="preserve"><value>Dónde encontrar Aprint</value></data>
   <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint está en la bandeja del sistema, junto al reloj de Windows. Haz clic derecho en el icono para abrir el menú; haz doble clic para iniciar una captura. La aplicación sigue disponible aunque no haya ninguna ventana abierta.</value></data>
@@ -235,4 +236,26 @@
   <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>Seleccionar ventana</value></data>
   <data name="Capture.Window.Title" xml:space="preserve"><value>Seleccionar ventana</value></data>
   <data name="Capture.Window.Unavailable" xml:space="preserve"><value>La ventana no está disponible o no se puede capturar. Seleccione otra ventana o vuelva a intentarlo.</value></data>
+  <data name="Ocr.Title" xml:space="preserve"><value>Reconocer texto</value></data>
+  <data name="Ocr.Scanning" xml:space="preserve"><value>Reconociendo texto localmente...</value></data>
+  <data name="Ocr.Complete" xml:space="preserve"><value>Texto reconocido. Revíselo antes de copiarlo.</value></data>
+  <data name="Ocr.Empty" xml:space="preserve"><value>No se reconoció texto en la imagen.</value></data>
+  <data name="Ocr.Unavailable" xml:space="preserve"><value>OCR no está disponible. Compruebe el idioma de reconocimiento e instale el soporte OCR en Windows. Para la selección automática, agregue el idioma a los idiomas preferidos.</value></data>
+  <data name="Settings.OcrLanguage" xml:space="preserve"><value>Idioma de reconocimiento:</value></data>
+  <data name="Settings.OcrLanguageAutomatic" xml:space="preserve"><value>Automático (idiomas preferidos de Windows)</value></data>
+  <data name="Settings.OcrLanguageUnavailable" xml:space="preserve"><value>{0} (no disponible)</value></data>
+  <data name="Settings.OcrLanguagesLoadFailed" xml:space="preserve"><value>No se pudieron cargar los idiomas OCR de Windows. Se mantendrá la configuración actual.</value></data>
+  <data name="Ocr.Error" xml:space="preserve"><value>No se pudo reconocer el texto. Inténtelo de nuevo.</value></data>
+  <data name="Ocr.Cancelling" xml:space="preserve"><value>Cancelando reconocimiento...</value></data>
+  <data name="Ocr.Cancelled" xml:space="preserve"><value>Reconocimiento cancelado.</value></data>
+  <data name="Ocr.Copy" xml:space="preserve"><value>Copiar texto</value></data>
+  <data name="Ocr.Copied" xml:space="preserve"><value>Texto copiado.</value></data>
+  <data name="Ocr.Modified" xml:space="preserve"><value>Texto editado. Cópielo para actualizar el portapapeles.</value></data>
+  <data name="Ocr.RecognizedAndCopied" xml:space="preserve"><value>Texto reconocido y copiado.</value></data>
+  <data name="Ocr.CopyError" xml:space="preserve"><value>No se pudo copiar el texto al portapapeles.</value></data>
+  <data name="Ocr.Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Ocr.Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Settings.OpenTextResultAfterRecognition" xml:space="preserve"><value>Abrir el editor después de reconocer texto</value></data>
+  <data name="Settings.TextRecognitionGroup" xml:space="preserve"><value>Reconocimiento de texto</value></data>
+  <data name="Settings.CloseTextResultAfterCopy" xml:space="preserve"><value>Cerrar el editor después de copiar texto</value></data>
 </root>

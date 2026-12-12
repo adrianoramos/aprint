@@ -42,6 +42,12 @@ public sealed class AppSettings
 
     public bool ShowNotificationAfterCapture { get; set; } = true;
 
+    public bool OpenTextResultAfterRecognition { get; set; }
+
+    public bool CloseTextResultAfterCopy { get; set; } = true;
+
+    public string TextRecognitionLanguage { get; set; } = AppLocalization.SystemLanguageCode;
+
     public CaptureAction CaptureAction { get; set; } = CaptureAction.ClipboardOnly;
 
     public ScreenshotFileFormat DefaultScreenshotFormat { get; set; } = ScreenshotFileFormat.Png;
@@ -84,6 +90,8 @@ public sealed class AppSettings
     public HotkeySettings StartSessionHotkey { get; set; } = new() { Key = Keys.S, Ctrl = true, Alt = true };
 
     public HotkeySettings EndSessionHotkey { get; set; } = new() { Key = Keys.E, Ctrl = true, Alt = true };
+
+    public HotkeySettings TextRecognitionHotkey { get; set; } = new() { Key = Keys.T, Ctrl = true, Alt = true };
 
     public bool AutoCloseEditorWhenInactive { get; set; }
 

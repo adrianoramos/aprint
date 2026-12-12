@@ -10,6 +10,8 @@ public sealed class CaptureWorkflow
 {
     private readonly Func<CaptureMode, Bitmap> _captureScreen;
     private readonly Func<RegionSelectorForm, DialogResult> _showSelector;
+    private RegionSelectorForm? _activeSelector;
+    internal event Action<Rectangle, TextReadStatus, string?, bool>? TextRecognitionCompleted;
 
     public CaptureWorkflow() : this(ScreenshotService.CaptureScreen)
     {
@@ -21,6 +23,12 @@ public sealed class CaptureWorkflow
         _showSelector = showSelector ?? (selector => selector.ShowDialog());
     }
 
+    internal bool TryStartTextRecognition() =>
+        _activeSelector is { Visible: true } selector && selector.TryStartTextRecognitionFromShortcut();
+
+    internal bool TryStartCaptureSelection() =>
+        _activeSelector is { Visible: true } selector && selector.TryStartCaptureSelectionFromShortcut();
+
     public async Task<CaptureResult?> ExecuteAsync(
         AppSettings settings,
         CaptureMode? captureModeOverride = null,
@@ -29,7 +37,8 @@ public sealed class CaptureWorkflow
         Func<Bitmap, bool>? sendToEditorWithOwnership = null,
         bool documentSessionActive = false,
         CancellationToken cancellationToken = default,
-        Func<int, CancellationToken, Task>? waitBeforeCapture = null)
+        Func<int, CancellationToken, Task>? waitBeforeCapture = null,
+        bool recognizeText = false)
     {
         var delay = settings.CaptureDelaySeconds;
         if (delay is < 0 or > AppSettings.MaximumCaptureDelaySeconds)
@@ -59,7 +68,7 @@ public sealed class CaptureWorkflow
             return null;
         }
 
-        var selectedMode = captureModeOverride ?? settings.CaptureMode;
+        var selectedMode = recognizeText ? CaptureMode.SelectArea : captureModeOverride ?? settings.CaptureMode;
         var captureMode = selectedMode is CaptureMode.SelectArea or CaptureMode.SelectWindow
             ? CaptureMode.AllScreens
             : selectedMode;
@@ -79,6 +88,7 @@ public sealed class CaptureWorkflow
                 sendToEditorWithOwnership,
                 settingsChanged,
                 documentSessionActive,
+                recognizeText,
                 out var lastCaptureTool,
                 out var wasCancelled,
                 out regionAction);
@@ -177,6 +187,7 @@ public sealed class CaptureWorkflow
         Func<Bitmap, bool>? sendToEditorWithOwnership,
         Action? settingsChanged,
         bool documentSessionActive,
+        bool recognizeText,
         out EditTool selectedCaptureTool,
         out bool wasCancelled,
         out RegionSelectionAction? selectedAction)
@@ -211,6 +222,12 @@ public sealed class CaptureWorkflow
             settings.LastLineWidth,
             documentSessionActive,
             captureMode == CaptureMode.SelectWindow);
+        selector.OpenTextResultAfterRecognition = settings.OpenTextResultAfterRecognition;
+        selector.TextRecognitionLanguage = settings.TextRecognitionLanguage;
+        if (recognizeText)
+        {
+            selector.StartTextRecognition(direct: true);
+        }
         BindSelectorSettings(selector, settings, settingsChanged);
         if (sendToEditorWithOwnership is not null)
         {
@@ -221,7 +238,20 @@ public sealed class CaptureWorkflow
             selector.SendToEditorRequested += sendToEditor;
         }
 
-        var dialogResult = _showSelector(selector);
+        DialogResult dialogResult;
+        _activeSelector = selector;
+        try
+        {
+            dialogResult = _showSelector(selector);
+        }
+        finally
+        {
+            _activeSelector = null;
+        }
+        if (selector.TextRecognitionFeedback is { } feedback)
+        {
+            TextRecognitionCompleted?.Invoke(feedback.ScreenBounds, feedback.Status, selector.RecognizedText, selector.TextCopyFailed);
+        }
         selectedCaptureTool = selector.LastUsedTool;
         if (dialogResult == DialogResult.OK && selector.TakeWindowBitmap() is { } windowBitmap)
         {

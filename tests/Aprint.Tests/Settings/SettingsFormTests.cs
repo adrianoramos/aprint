@@ -6,6 +6,176 @@ namespace Aprint.Tests.Settings;
 [Collection("Localization")]
 public sealed class SettingsFormTests
 {
+    [Theory]
+    [InlineData("system", null)]
+    [InlineData("fr-FR", "French (fr-FR)")]
+    public void RecognitionLanguageSelectsAutomaticOrSavedInstalledLanguage(string code, string? expected)
+    {
+        using var form = new SettingsForm(new AppSettings { TextRecognitionLanguage = code }, () =>
+            new[] { ("en-US", "English (en-US)"), ("fr-FR", "French (fr-FR)") });
+        var tab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages["tabTextRecognition"]!;
+        var languages = Assert.IsType<ComboBox>(tab.Controls["cmbTextRecognitionLanguage"]);
+
+        Assert.Equal(expected ?? AppLocalization.Translate("Settings.OcrLanguageAutomatic"), languages.SelectedItem!.ToString());
+    }
+
+    [Fact]
+    public void RecognitionLanguageListsInstalledLanguagesAndPreservesUnavailableSelection()
+    {
+        var settings = new AppSettings { TextRecognitionLanguage = "ja-JP" };
+        using var form = new SettingsForm(settings, () =>
+            new[] { ("en-US", "English (en-US)"), ("fr-FR", "French (fr-FR)") });
+        var tab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages["tabTextRecognition"]!;
+        var languages = Assert.IsType<ComboBox>(tab.Controls["cmbTextRecognitionLanguage"]);
+
+        Assert.Equal(AppLocalization.Format("Settings.OcrLanguageUnavailable", "ja-JP"), languages.SelectedItem!.ToString());
+        Assert.Contains(languages.Items.Cast<object>(), item => item.ToString() == "French (fr-FR)");
+        languages.SelectedIndex = 0;
+        Assert.Equal("ja-JP", settings.TextRecognitionLanguage);
+    }
+
+    [Fact]
+    public void RecognitionLanguageListFailureKeepsThePreviousSettingAndShowsError()
+    {
+        var settings = new AppSettings { TextRecognitionLanguage = "fr-FR" };
+        using var form = new SettingsForm(settings, () => throw new System.Runtime.InteropServices.COMException());
+        var tab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages["tabTextRecognition"]!;
+        var languages = Assert.IsType<ComboBox>(tab.Controls["cmbTextRecognitionLanguage"]);
+        var error = Assert.IsType<Label>(tab.Controls["lblTextRecognitionLanguagesError"]);
+
+        Assert.False(languages.Enabled);
+        Assert.Equal(AppLocalization.Format("Settings.OcrLanguageUnavailable", "fr-FR"), languages.SelectedItem!.ToString());
+        Assert.Equal(AppLocalization.Translate("Settings.OcrLanguagesLoadFailed"), error.Text);
+    }
+
+    [Theory]
+    [InlineData("pt-BR", true)]
+    [InlineData("en-US", false)]
+    [InlineData("es", true)]
+    [InlineData("ja", true)]
+    [InlineData("de", true)]
+    [InlineData("fr", true)]
+    [InlineData("zh-CN", true)]
+    [InlineData("hi", true)]
+    public void TextRecognitionOptionsAreLocalizedAndEditableInTheirOwnTab(string language, bool enabled)
+    {
+        var previousCulture = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            AppLocalization.ApplyCulture(language);
+            var settings = new AppSettings { OpenTextResultAfterRecognition = enabled, CloseTextResultAfterCopy = !enabled };
+            using var form = new SettingsForm(settings);
+            var tabs = Assert.Single(form.Controls.OfType<TabControl>());
+            _ = tabs.Handle;
+            for (var index = 0; index < tabs.TabPages.Count; index++)
+            {
+                var header = tabs.GetTabRect(index);
+                var textWidth = TextRenderer.MeasureText(tabs.TabPages[index].Text, tabs.Font).Width;
+                Assert.True(header.Right <= tabs.ClientSize.Width);
+                Assert.True(header.Width >= textWidth);
+            }
+            Assert.True(tabs.TabPages[2].Controls["numCaptureDelay"]!.Bottom <= tabs.TabPages[2].ClientSize.Height);
+            var tab = tabs.TabPages["tabTextRecognition"]!;
+            tab.PerformLayout();
+            var option = Assert.IsType<CheckBox>(tab.Controls["chkOpenTextResultAfterRecognition"]);
+            var close = Assert.IsType<CheckBox>(tab.Controls["chkCloseTextResultAfterCopy"]);
+            var languageLabel = Assert.IsType<Label>(tab.Controls["lblTextRecognitionLanguage"]);
+            var languageCombo = Assert.IsType<ComboBox>(tab.Controls["cmbTextRecognitionLanguage"]);
+            Assert.Equal(AppLocalization.Translate("Settings.TextRecognitionGroup"), tab.Text);
+            Assert.Equal(AppLocalization.Translate("Settings.OpenTextResultAfterRecognition"), option.Text);
+            Assert.Equal(AppLocalization.Translate("Settings.CloseTextResultAfterCopy"), close.Text);
+            Assert.Equal(enabled, option.Checked);
+            Assert.Equal(!enabled, close.Checked);
+            Assert.True(option.Right <= tab.ClientSize.Width - 15);
+            Assert.True(close.Right <= tab.ClientSize.Width - 15);
+            Assert.True(option.Bottom < close.Top);
+            Assert.True(close.Bottom <= tab.ClientSize.Height);
+            Assert.Equal(AppLocalization.Translate("Settings.OcrLanguage"), languageLabel.Text);
+            Assert.True(close.Bottom < languageLabel.Top);
+            Assert.True(languageLabel.Right <= tab.ClientSize.Width - 15);
+            Assert.True(languageLabel.Bottom <= languageCombo.Top);
+            Assert.True(languageCombo.Right <= tab.ClientSize.Width - 15);
+            Assert.Null(tabs.TabPages[0].Controls["chkOpenTextResultAfterRecognition"]);
+            option.Checked = !enabled;
+            close.Checked = enabled;
+            Assert.Equal(enabled, settings.OpenTextResultAfterRecognition);
+            Assert.Equal(!enabled, settings.CloseTextResultAfterCopy);
+        }
+        finally
+        {
+            AppLocalization.ApplyCulture(previousCulture.Name);
+        }
+    }
+
+    [Fact]
+    public void TextRecognitionHotkeyCanBeEditedWithoutChangingCurrentSettings()
+    {
+        var settings = new AppSettings();
+        using var form = new SettingsForm(settings);
+        var tab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages[1];
+        var key = Assert.IsType<ComboBox>(tab.Controls["cmbTextRecognitionKey"]);
+        var ctrl = Assert.IsType<CheckBox>(tab.Controls["chkTextRecognitionCtrl"]);
+        var alt = Assert.IsType<CheckBox>(tab.Controls["chkTextRecognitionAlt"]);
+
+        Assert.Equal(Keys.T, key.SelectedItem);
+        Assert.True(ctrl.Checked);
+        Assert.True(alt.Checked);
+        Assert.Equal(AppLocalization.Translate("Ocr.Title"), tab.Controls["lblTextRecognitionHotkey"]!.Text);
+        Assert.Equal(tab.Controls["cmbKey"]!.Right, key.Right);
+        Assert.True(key.Bottom < tab.ClientSize.Height);
+        key.SelectedItem = Keys.F10;
+        ctrl.Checked = false;
+        Assert.Equal(Keys.T, settings.TextRecognitionHotkey.Key);
+        Assert.True(settings.TextRecognitionHotkey.Ctrl);
+    }
+
+    [Theory]
+    [InlineData(Keys.P)]
+    [InlineData(Keys.S)]
+    [InlineData(Keys.E)]
+    public void TextRecognitionHotkeyCannotDuplicateExistingShortcut(Keys conflictingKey)
+    {
+        var hotkeys = new[]
+        {
+            new HotkeySettings { Key = Keys.P, Ctrl = true, Alt = true },
+            new HotkeySettings { Key = Keys.S, Ctrl = true, Alt = true },
+            new HotkeySettings { Key = Keys.E, Ctrl = true, Alt = true },
+            new HotkeySettings { Key = conflictingKey, Ctrl = true, Alt = true },
+        };
+        Assert.True(SettingsForm.HasDuplicateHotkeys(hotkeys));
+        hotkeys[3].Shift = true;
+        Assert.False(SettingsForm.HasDuplicateHotkeys(hotkeys));
+    }
+
+    [Theory]
+    [InlineData("pt-BR")]
+    [InlineData("en-US")]
+    [InlineData("es")]
+    [InlineData("ja")]
+    [InlineData("de")]
+    [InlineData("fr")]
+    [InlineData("zh-CN")]
+    [InlineData("hi")]
+    public void TextRecognitionHotkeyLabelFitsInEveryLanguage(string language)
+    {
+        var previousCulture = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            AppLocalization.ApplyCulture(language);
+            using var form = new SettingsForm(new AppSettings());
+            var tab = Assert.Single(form.Controls.OfType<TabControl>()).TabPages[1];
+            tab.PerformLayout();
+            var label = tab.Controls["lblTextRecognitionHotkey"]!;
+            var key = tab.Controls["cmbTextRecognitionKey"]!;
+            Assert.True(label.Right <= tab.ClientSize.Width - 15);
+            Assert.True(label.Bottom <= key.Top);
+        }
+        finally
+        {
+            AppLocalization.ApplyCulture(previousCulture.Name);
+        }
+    }
+
     [Fact]
     public void CaptureDelayIsEditableWithoutChangingCurrentSettings()
     {
@@ -171,7 +341,9 @@ public sealed class SettingsFormTests
         using var form = new SettingsForm(new AppSettings());
         var tabControl = Assert.Single(form.Controls.OfType<TabControl>());
 
-        Assert.Equal(5, tabControl.TabPages.Count);
+        Assert.Equal(6, tabControl.TabPages.Count);
+        Assert.True(Assert.IsType<CheckBox>(
+            tabControl.TabPages["tabTextRecognition"]!.Controls["chkCloseTextResultAfterCopy"]).Checked);
         Assert.Equal(
             [
                 AppLocalization.Translate("Settings.GeneralGroup"),
@@ -179,6 +351,7 @@ public sealed class SettingsFormTests
                 AppLocalization.Translate("Settings.CaptureGroup"),
                 AppLocalization.Translate("Settings.EditorGroup"),
                 AppLocalization.Translate("Settings.SessionGroup"),
+                AppLocalization.Translate("Settings.TextRecognitionGroup"),
             ],
             tabControl.TabPages.Cast<TabPage>().Select(page => page.Text));
         Assert.Contains("chkForcePrintScreen", tabControl.TabPages[1].Controls.Cast<Control>().Select(control => control.Name));
@@ -216,7 +389,7 @@ public sealed class SettingsFormTests
         Assert.False(Assert.IsType<CheckBox>(sessionTab.Controls["chkSaveDocumentWithoutPrompt"]).Checked);
         Assert.Contains("chkCloseAllEditorsOnSessionEnd", sessionTab.Controls.Cast<Control>().Select(control => control.Name));
         Assert.Empty(form.Controls.OfType<GroupBox>());
-        Assert.Equal(435, form.ClientSize.Height);
+        Assert.Equal(459, form.ClientSize.Height);
     }
 
     [Theory]

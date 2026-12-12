@@ -25,7 +25,7 @@ winget upgrade --id adrianoramos.Aprint --exact --source winget
 
 WinGet installs the required .NET 10 Desktop Runtime dependency automatically. The installer requires administrator privileges.
 
-On the first launch, Aprint shows a short guide to its features, system-tray location, and main shortcuts. Afterward, look for its icon in the system tray. The application does not need to keep a main window open.
+On the first launch, Aprint shows a short guide to its features, including local text recognition, its system-tray location, and main shortcuts. Afterward, look for its icon in the system tray. The application does not need to keep a main window open.
 
 To start a capture, press `Ctrl+Alt+P` (the default shortcut), double-click the tray icon, or choose **Capture** from its menu. You can also configure `Print Screen` as the shortcut. The tray menu lets you switch between the configured capture mode and region selection. By default, Aprint starts in region mode and copies the completed capture to the clipboard.
 
@@ -67,6 +67,7 @@ Choose **Send to editor** on the floating toolbar or enable **Open editor after 
 - **Masks:** cover an area with a solid color or pixelate it. Choose the mask color and pixel size. Press `F8` to switch mask modes.
 - **Crop:** activate the tool, drag the handles to adjust the framing, and press `Enter` to apply; `Esc` cancels the crop.
 - **Review:** use undo/redo to move through recent changes.
+- **Recognize text:** open a copyable text result from the current image without changing it.
 
 Tool appearance settings are saved and reused for future captures. To copy or save, use the toolbar buttons or press `Ctrl+C` and `Ctrl+S`. Automatic saving uses the configured folder; **Save without confirmation** controls whether the editor opens a save dialog. The dialog supports PNG, JPEG, and BMP. PNG and JPEG files include metadata identifying Aprint.
 
@@ -99,7 +100,17 @@ In the editor, choose **Automatic mask** from the mask tool menu or press `Ctrl+
 
 Aprint uses Windows OCR locally to suggest rectangles around lines of text. Wait for detection, click each region to include or exclude its mask, and drag to add areas manually. Hold `Space` to temporarily reveal the original image, then release it to hide the image again. Press `Enter` or choose **Apply masks** to confirm; `Esc` cancels.
 
-This feature applies visual masks; it does not extract or validate detected text, and detection may not find every sensitive item. Review the suggestions and add manual masks before sharing. Recognition runs locally and depends on the OCR languages installed in Windows. If the required engine or language is unavailable, use manual masks.
+This feature applies visual masks; it does not validate detected text, and detection may not find every sensitive item. Review the suggestions and add manual masks before sharing. Recognition runs locally and depends on the OCR languages installed in Windows. If the required engine or language is unavailable, use manual masks.
+
+### Recognize and Copy Text
+
+Choose **Recognize text** in the editor to scan the current image, use the last button on the monitor selection bar, or press the global shortcut `Ctrl+Alt+T` to select a region directly. The shortcut can be changed under **Settings > Shortcut**; Windows may reject it if another application already uses it. The configured capture delay also applies to the shortcut. After selecting a region, its border flashes while recognition runs; press `Esc` to cancel. Recognized text is automatically copied to the clipboard and the capture closes. Unless the text result window opens, a brief confirmation appears at the monitor selection bar's position without taking focus. If no text is recognized, the capture closes and a separate message is shown; the clipboard is unchanged. The editor's result window preserves recognized lines and lets you select or copy text. If copying fails, the result remains available so you can retry. Recognition does not change the image or masks.
+
+While a screen capture is waiting for an area to be selected, the text recognition shortcut switches that same capture to text selection. Likewise, the capture shortcut switches an idle text selection to capture-area selection. Press `Esc` to cancel the operation. An existing selection or an in-progress drag is left unchanged.
+
+Windows OCR runs entirely locally. Install OCR support for the required language in Windows language settings. Under **Settings > Text recognition**, choose an installed OCR language matching the text, independently of Aprint's interface language. The default **Automatic** uses Windows preferred languages, which must include an OCR-capable language. Recognition uses one language at a time; it does not automatically detect or combine languages. If the selected language is removed or no engine is available, Aprint reports this separately from an image with no recognized text. Recognition is not guaranteed to be accurate, especially for small, distorted, or mixed-language text; review the result. Images larger than the Windows OCR dimension limit are scaled down, which can reduce accuracy. Cancellation may wait for an in-progress Windows OCR operation to finish.
+
+Enable **Open the editor after recognizing text** under **Settings > Text recognition** to show the editable text result after a successful region recognition. Automatic copying still occurs; empty results do not open the editor. Editing marks the text as changed until it is copied again. Press `Enter` to insert a line break. `Ctrl+C` copies selected text, or the entire result when nothing is selected. By default, the text editor closes after a successful manual copy; disable **Close the editor after copying text** to keep it open. This also applies to the text result opened from the image editor; copying the screenshot itself is unaffected.
 
 ## Settings
 

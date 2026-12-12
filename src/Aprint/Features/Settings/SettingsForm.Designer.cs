@@ -9,9 +9,16 @@ partial class SettingsForm
     private TabPage tabEditor = null!;
     private TabPage tabGeneral = null!;
     private TabPage tabSession = null!;
+    private TabPage tabTextRecognition = null!;
     private Label lblCaptureHotkey = null!;
     private Label lblStartSessionHotkey = null!;
     private Label lblEndSessionHotkey = null!;
+    private Label lblTextRecognitionHotkey = null!;
+    private CheckBox chkTextRecognitionCtrl = null!;
+    private CheckBox chkTextRecognitionShift = null!;
+    private CheckBox chkTextRecognitionAlt = null!;
+    private CheckBox chkTextRecognitionWin = null!;
+    private ComboBox cmbTextRecognitionKey = null!;
     private CheckBox chkStartSessionCtrl = null!;
     private CheckBox chkStartSessionShift = null!;
     private CheckBox chkStartSessionAlt = null!;
@@ -48,6 +55,11 @@ partial class SettingsForm
     private Button btnSave = null!;
     private Button btnCancel = null!;
     private CheckBox chkShowNotification = null!;
+    private CheckBox chkOpenTextResultAfterRecognition = null!;
+    private CheckBox chkCloseTextResultAfterCopy = null!;
+    private Label lblTextRecognitionLanguage = null!;
+    private ComboBox cmbTextRecognitionLanguage = null!;
+    private Label lblTextRecognitionLanguagesError = null!;
     private CheckBox chkOpenEditor = null!;
     private CheckBox chkRememberLastTool = null!;
     private CheckBox chkStartWithWindows = null!;
@@ -84,6 +96,11 @@ partial class SettingsForm
         tabSettings = new TabControl();
         tabGeneral = new TabPage();
         chkShowNotification = new CheckBox();
+        chkOpenTextResultAfterRecognition = new CheckBox();
+        chkCloseTextResultAfterCopy = new CheckBox();
+        lblTextRecognitionLanguage = new Label();
+        cmbTextRecognitionLanguage = new ComboBox();
+        lblTextRecognitionLanguagesError = new Label();
         lblNotificationClick = new Label();
         cmbNotificationClick = new ComboBox();
         chkPlaySound = new CheckBox();
@@ -100,6 +117,12 @@ partial class SettingsForm
         lblCaptureHotkey = new Label();
         lblStartSessionHotkey = new Label();
         lblEndSessionHotkey = new Label();
+        lblTextRecognitionHotkey = new Label();
+        chkTextRecognitionCtrl = new CheckBox();
+        chkTextRecognitionShift = new CheckBox();
+        chkTextRecognitionAlt = new CheckBox();
+        chkTextRecognitionWin = new CheckBox();
+        cmbTextRecognitionKey = new ComboBox();
         chkStartSessionCtrl = new CheckBox();
         chkStartSessionShift = new CheckBox();
         chkStartSessionAlt = new CheckBox();
@@ -136,6 +159,7 @@ partial class SettingsForm
         lblDefaultEditorTool = new Label();
         cmbDefaultEditorTool = new ComboBox();
         tabSession = new TabPage();
+        tabTextRecognition = new TabPage();
         lblDocumentTemplatePath = new Label();
         txtDocumentTemplatePath = new TextBox();
         btnBrowseDocumentTemplate = new Button();
@@ -153,6 +177,7 @@ partial class SettingsForm
         tabCapture.SuspendLayout();
         tabEditor.SuspendLayout();
         tabSession.SuspendLayout();
+        tabTextRecognition.SuspendLayout();
         SuspendLayout();
         // 
         // tabSettings
@@ -162,10 +187,12 @@ partial class SettingsForm
         tabSettings.Controls.Add(tabCapture);
         tabSettings.Controls.Add(tabEditor);
         tabSettings.Controls.Add(tabSession);
+        tabSettings.Controls.Add(tabTextRecognition);
         tabSettings.Location = new Point(12, 12);
+        tabSettings.Multiline = true;
         tabSettings.Name = "tabSettings";
         tabSettings.SelectedIndex = 0;
-        tabSettings.Size = new Size(436, 371);
+        tabSettings.Size = new Size(436, 395);
         tabSettings.TabIndex = 0;
         // 
         // tabGeneral
@@ -270,6 +297,12 @@ partial class SettingsForm
         tabHotkey.Controls.Add(chkEndSessionAlt);
         tabHotkey.Controls.Add(chkEndSessionWin);
         tabHotkey.Controls.Add(cmbEndSessionKey);
+        tabHotkey.Controls.Add(lblTextRecognitionHotkey);
+        tabHotkey.Controls.Add(chkTextRecognitionCtrl);
+        tabHotkey.Controls.Add(chkTextRecognitionShift);
+        tabHotkey.Controls.Add(chkTextRecognitionAlt);
+        tabHotkey.Controls.Add(chkTextRecognitionWin);
+        tabHotkey.Controls.Add(cmbTextRecognitionKey);
         tabHotkey.Location = new Point(4, 24);
         tabHotkey.Name = "tabHotkey";
         tabHotkey.Padding = new Padding(3);
@@ -365,6 +398,36 @@ partial class SettingsForm
         cmbEndSessionKey.Name = "cmbEndSessionKey";
         cmbEndSessionKey.Size = new Size(151, 23);
         cmbEndSessionKey.TabIndex = 20;
+        lblTextRecognitionHotkey.AutoSize = true;
+        lblTextRecognitionHotkey.Location = new Point(15, 224);
+        lblTextRecognitionHotkey.Name = "lblTextRecognitionHotkey";
+        lblTextRecognitionHotkey.TabIndex = 21;
+        lblTextRecognitionHotkey.Text = "Reconhecer texto";
+        chkTextRecognitionCtrl.AutoSize = true;
+        chkTextRecognitionCtrl.Location = new Point(15, 248);
+        chkTextRecognitionCtrl.Name = "chkTextRecognitionCtrl";
+        chkTextRecognitionCtrl.TabIndex = 22;
+        chkTextRecognitionCtrl.Text = "Ctrl";
+        chkTextRecognitionShift.AutoSize = true;
+        chkTextRecognitionShift.Location = new Point(76, 248);
+        chkTextRecognitionShift.Name = "chkTextRecognitionShift";
+        chkTextRecognitionShift.TabIndex = 23;
+        chkTextRecognitionShift.Text = "Shift";
+        chkTextRecognitionAlt.AutoSize = true;
+        chkTextRecognitionAlt.Location = new Point(142, 248);
+        chkTextRecognitionAlt.Name = "chkTextRecognitionAlt";
+        chkTextRecognitionAlt.TabIndex = 24;
+        chkTextRecognitionAlt.Text = "Alt";
+        chkTextRecognitionWin.AutoSize = true;
+        chkTextRecognitionWin.Location = new Point(199, 248);
+        chkTextRecognitionWin.Name = "chkTextRecognitionWin";
+        chkTextRecognitionWin.TabIndex = 25;
+        chkTextRecognitionWin.Text = "Win";
+        cmbTextRecognitionKey.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbTextRecognitionKey.Location = new Point(262, 246);
+        cmbTextRecognitionKey.Name = "cmbTextRecognitionKey";
+        cmbTextRecognitionKey.Size = new Size(151, 23);
+        cmbTextRecognitionKey.TabIndex = 26;
         // 
         // chkCtrl
         // 
@@ -595,6 +658,61 @@ partial class SettingsForm
         tabSession.Text = "Sessão";
         tabSession.UseVisualStyleBackColor = true;
         //
+        // tabTextRecognition
+        //
+        tabTextRecognition.Controls.Add(chkOpenTextResultAfterRecognition);
+        tabTextRecognition.Controls.Add(chkCloseTextResultAfterCopy);
+        tabTextRecognition.Controls.Add(lblTextRecognitionLanguage);
+        tabTextRecognition.Controls.Add(cmbTextRecognitionLanguage);
+        tabTextRecognition.Controls.Add(lblTextRecognitionLanguagesError);
+        tabTextRecognition.Location = new Point(4, 48);
+        tabTextRecognition.Name = "tabTextRecognition";
+        tabTextRecognition.Padding = new Padding(3);
+        tabTextRecognition.Size = new Size(428, 343);
+        tabTextRecognition.TabIndex = 5;
+        tabTextRecognition.Text = "Reconhecimento de texto";
+        tabTextRecognition.UseVisualStyleBackColor = true;
+        //
+        // chkOpenTextResultAfterRecognition
+        //
+        chkOpenTextResultAfterRecognition.AutoSize = true;
+        chkOpenTextResultAfterRecognition.Location = new Point(15, 18);
+        chkOpenTextResultAfterRecognition.Name = "chkOpenTextResultAfterRecognition";
+        chkOpenTextResultAfterRecognition.TabIndex = 0;
+        chkOpenTextResultAfterRecognition.Text = "Abrir o editor após reconhecer o texto";
+        //
+        // chkCloseTextResultAfterCopy
+        //
+        chkCloseTextResultAfterCopy.AutoSize = true;
+        chkCloseTextResultAfterCopy.Location = new Point(15, 46);
+        chkCloseTextResultAfterCopy.Name = "chkCloseTextResultAfterCopy";
+        chkCloseTextResultAfterCopy.TabIndex = 1;
+        chkCloseTextResultAfterCopy.Text = "Fechar o editor ao copiar o texto";
+        //
+        // lblTextRecognitionLanguage
+        //
+        lblTextRecognitionLanguage.AutoSize = true;
+        lblTextRecognitionLanguage.Location = new Point(15, 87);
+        lblTextRecognitionLanguage.Name = "lblTextRecognitionLanguage";
+        lblTextRecognitionLanguage.TabIndex = 2;
+        lblTextRecognitionLanguage.Text = "Idioma do reconhecimento:";
+        //
+        // cmbTextRecognitionLanguage
+        //
+        cmbTextRecognitionLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbTextRecognitionLanguage.Location = new Point(15, 109);
+        cmbTextRecognitionLanguage.Name = "cmbTextRecognitionLanguage";
+        cmbTextRecognitionLanguage.Size = new Size(398, 23);
+        cmbTextRecognitionLanguage.TabIndex = 3;
+        //
+        // lblTextRecognitionLanguagesError
+        //
+        lblTextRecognitionLanguagesError.AutoSize = true;
+        lblTextRecognitionLanguagesError.Location = new Point(15, 140);
+        lblTextRecognitionLanguagesError.MaximumSize = new Size(398, 0);
+        lblTextRecognitionLanguagesError.Name = "lblTextRecognitionLanguagesError";
+        lblTextRecognitionLanguagesError.TabIndex = 4;
+        //
         // lblDocumentTemplatePath
         //
         lblDocumentTemplatePath.AutoSize = true;
@@ -766,7 +884,7 @@ partial class SettingsForm
         // 
         // btnSave
         // 
-        btnSave.Location = new Point(280, 395);
+        btnSave.Location = new Point(280, 419);
         btnSave.Name = "btnSave";
         btnSave.Size = new Size(80, 28);
         btnSave.TabIndex = 23;
@@ -776,7 +894,7 @@ partial class SettingsForm
         // btnCancel
         // 
         btnCancel.DialogResult = DialogResult.Cancel;
-        btnCancel.Location = new Point(368, 395);
+        btnCancel.Location = new Point(368, 419);
         btnCancel.Name = "btnCancel";
         btnCancel.Size = new Size(80, 28);
         btnCancel.TabIndex = 24;
@@ -789,7 +907,7 @@ partial class SettingsForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         CancelButton = btnCancel;
-        ClientSize = new Size(460, 435);
+        ClientSize = new Size(460, 459);
         Controls.Add(tabSettings);
         Controls.Add(btnSave);
         Controls.Add(btnCancel);
@@ -810,6 +928,8 @@ partial class SettingsForm
         tabEditor.PerformLayout();
         tabSession.ResumeLayout(false);
         tabSession.PerformLayout();
+        tabTextRecognition.ResumeLayout(false);
+        tabTextRecognition.PerformLayout();
         ResumeLayout(false);
     }
 }

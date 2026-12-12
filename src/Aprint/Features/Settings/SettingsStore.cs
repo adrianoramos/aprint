@@ -81,13 +81,16 @@ public sealed class SettingsStore
     {
         settings.DocumentTemplatePath ??= string.Empty;
         settings.DocumentOutputFolder ??= AppSettings.GetDefaultDocumentOutputFolder();
+        settings.TextRecognitionLanguage ??= AppLocalization.SystemLanguageCode;
         settings.StartSessionHotkey ??= new HotkeySettings { Key = Keys.S, Ctrl = true, Alt = true };
         settings.EndSessionHotkey ??= new HotkeySettings { Key = Keys.E, Ctrl = true, Alt = true };
-        NormalizeSessionHotkey(settings.StartSessionHotkey, Keys.S);
-        NormalizeSessionHotkey(settings.EndSessionHotkey, Keys.E);
+        settings.TextRecognitionHotkey ??= new HotkeySettings { Key = Keys.T, Ctrl = true, Alt = true };
+        NormalizeConfigurableHotkey(settings.StartSessionHotkey, Keys.S);
+        NormalizeConfigurableHotkey(settings.EndSessionHotkey, Keys.E);
+        NormalizeConfigurableHotkey(settings.TextRecognitionHotkey, Keys.T);
     }
 
-    private static void NormalizeSessionHotkey(HotkeySettings hotkey, Keys fallbackKey)
+    private static void NormalizeConfigurableHotkey(HotkeySettings hotkey, Keys fallbackKey)
     {
         if (hotkey.Key is < Keys.A or > Keys.Z and not (>= Keys.F1 and <= Keys.F12) and not (>= Keys.D0 and <= Keys.D9))
         {

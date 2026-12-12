@@ -7,6 +7,25 @@ namespace Aprint.Tests.Capture;
 public sealed class GlobalHotkeyManagerTests
 {
     [Fact]
+    public void TextRecognitionCommandDispatchesWithoutInvokingCapture()
+    {
+        using var manager = new GlobalHotkeyManager();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var commands = (Dictionary<int, GlobalHotkeyCommand>)typeof(GlobalHotkeyManager)
+            .GetField("_commandsById", flags)!.GetValue(manager)!;
+        commands.Add(42, GlobalHotkeyCommand.RecognizeText);
+        var received = new List<GlobalHotkeyCommand>();
+        var captureCount = 0;
+        manager.CommandPressed += received.Add;
+        manager.HotkeyPressed += () => captureCount++;
+
+        typeof(GlobalHotkeyManager).GetMethod("DispatchHotkey", flags)!.Invoke(manager, [42]);
+
+        Assert.Equal([GlobalHotkeyCommand.RecognizeText], received);
+        Assert.Equal(0, captureCount);
+    }
+
+    [Fact]
     public void PrintScreenHookRunsOnDedicatedThreadAndStopsOnUnregister()
     {
         using var manager = new GlobalHotkeyManager();

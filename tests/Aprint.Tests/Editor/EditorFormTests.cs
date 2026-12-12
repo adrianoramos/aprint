@@ -903,6 +903,9 @@ public sealed class EditorFormTests
         System.Windows.Forms.Application.DoEvents();
 
         var toolStrip = editor.Controls.OfType<ToolStrip>().Single();
+        toolStrip.Dock = DockStyle.None;
+        toolStrip.Width = 4096;
+        toolStrip.PerformLayout();
         var buttons = toolStrip.Items.OfType<ToolStripButton>().ToArray();
         var captureButton = buttons.Single(button => (button.ToolTipText ?? string.Empty).EndsWith("(Ctrl+N)", StringComparison.Ordinal));
         var copyButton = buttons.Single(button => (button.ToolTipText ?? string.Empty).EndsWith("(Ctrl+C)", StringComparison.Ordinal));
@@ -913,10 +916,47 @@ public sealed class EditorFormTests
         var toolbarCenter = toolStrip.DisplayRectangle.Left + (toolStrip.DisplayRectangle.Width / 2);
 
         Assert.Equal(ToolStripItemAlignment.Left, captureButton.Alignment);
+        Assert.Equal(ToolStripItemPlacement.Main, firstTool.Placement);
+        Assert.Equal(ToolStripItemPlacement.Main, lastTool.Placement);
+        Assert.Equal(ToolStripItemPlacement.Main, copyButton.Placement);
+        Assert.Equal(ToolStripItemPlacement.Main, saveButton.Placement);
         Assert.InRange(Math.Abs(toolGroupCenter - toolbarCenter), 0, 1);
         Assert.True(captureButton.Bounds.Right < firstTool.Bounds.Left);
         Assert.True(lastTool.Bounds.Right < copyButton.Bounds.Left);
         Assert.True(copyButton.Bounds.Left < saveButton.Bounds.Left);
+    }
+
+    [Fact]
+    public void EditingToolsDoNotOverlapLeftActionsWhenToolbarCannotCenterThem()
+    {
+        using var bitmap = new Bitmap(1600, 600);
+        using var editor = new EditorForm(bitmap, string.Empty, showToolLabels: true);
+        editor.Show();
+        System.Windows.Forms.Application.DoEvents();
+
+        var toolStrip = editor.Controls.OfType<ToolStrip>().Single();
+        toolStrip.Dock = DockStyle.None;
+        toolStrip.Width = 4096;
+        toolStrip.PerformLayout();
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var firstTool = (ToolStripItem)typeof(EditorForm).GetField("_btnDrawing", flags)!.GetValue(editor)!;
+        var lastTool = (ToolStripItem)typeof(EditorForm).GetField("_btnRedo", flags)!.GetValue(editor)!;
+        var spacer = (ToolStripItem)typeof(EditorForm).GetField("_centerToolsSpacer", flags)!.GetValue(editor)!;
+        var previousAction = toolStrip.Items[toolStrip.Items.IndexOf(spacer) - 1];
+        Assert.Equal(ToolStripItemPlacement.Main, firstTool.Placement);
+        Assert.Equal(ToolStripItemPlacement.Main, lastTool.Placement);
+        var minimumToolLeft = firstTool.Bounds.Left - spacer.Width;
+        var toolGroupWidth = lastTool.Bounds.Right - firstTool.Bounds.Left;
+
+        toolStrip.Width = (2 * minimumToolLeft) + toolGroupWidth - 40;
+        toolStrip.PerformLayout();
+
+        Assert.True(minimumToolLeft + (toolGroupWidth / 2) >
+            toolStrip.DisplayRectangle.Left + (toolStrip.DisplayRectangle.Width / 2));
+        Assert.Equal(0, spacer.Width);
+        Assert.Equal(ToolStripItemPlacement.Main, previousAction.Placement);
+        Assert.Equal(ToolStripItemPlacement.Main, firstTool.Placement);
+        Assert.True(previousAction.Bounds.Right < firstTool.Bounds.Left);
     }
 
     [Theory]

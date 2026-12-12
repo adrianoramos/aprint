@@ -12,6 +12,7 @@
   <data name="Welcome.CapabilitiesHeading" xml:space="preserve"><value>您可以执行的操作</value></data>
   <data name="Welcome.CapabilityCapture" xml:space="preserve"><value>- 捕获整个屏幕或选择一个区域，也支持多个显示器。</value></data>
   <data name="Welcome.CapabilityAnnotate" xml:space="preserve"><value>- 高亮、绘图、添加文本，并使用遮罩或本地 OCR 建议隐藏信息。</value></data>
+  <data name="Welcome.CapabilityTextRecognition" xml:space="preserve"><value>- 在选定区域中本地识别文本并自动复制。</value></data>
   <data name="Welcome.CapabilityShare" xml:space="preserve"><value>- 复制或保存图像，在编辑器中打开图像，或将多张截图整理到 Word 文档中。</value></data>
   <data name="Welcome.TrayHeading" xml:space="preserve"><value>在哪里找到 Aprint</value></data>
   <data name="Welcome.TrayText" xml:space="preserve"><value>Aprint 位于 Windows 时钟旁的系统托盘中。右键单击图标可打开菜单，双击图标可开始截图。即使没有打开窗口，应用也会保持可用。</value></data>
@@ -235,4 +236,26 @@
   <data name="Settings.CaptureSelectWindow" xml:space="preserve"><value>选择窗口</value></data>
   <data name="Capture.Window.Title" xml:space="preserve"><value>选择窗口</value></data>
   <data name="Capture.Window.Unavailable" xml:space="preserve"><value>窗口不可用或无法捕获。请选择其他窗口或重试。</value></data>
+  <data name="Ocr.Title" xml:space="preserve"><value>识别文本</value></data>
+  <data name="Ocr.Scanning" xml:space="preserve"><value>正在本地识别文本...</value></data>
+  <data name="Ocr.Complete" xml:space="preserve"><value>文本识别完成。复制前请检查。</value></data>
+  <data name="Ocr.Empty" xml:space="preserve"><value>图像中未识别到文本。</value></data>
+  <data name="Ocr.Unavailable" xml:space="preserve"><value>OCR 不可用。请检查识别语言并在 Windows 设置中安装 OCR 支持。要自动选择，请将该语言添加到首选语言。</value></data>
+  <data name="Settings.OcrLanguage" xml:space="preserve"><value>识别语言：</value></data>
+  <data name="Settings.OcrLanguageAutomatic" xml:space="preserve"><value>自动（Windows 首选语言）</value></data>
+  <data name="Settings.OcrLanguageUnavailable" xml:space="preserve"><value>{0}（不可用）</value></data>
+  <data name="Settings.OcrLanguagesLoadFailed" xml:space="preserve"><value>无法加载 Windows OCR 语言。将保留当前设置。</value></data>
+  <data name="Ocr.Error" xml:space="preserve"><value>文本识别失败。请重试。</value></data>
+  <data name="Ocr.Cancelling" xml:space="preserve"><value>正在取消识别...</value></data>
+  <data name="Ocr.Cancelled" xml:space="preserve"><value>识别已取消。</value></data>
+  <data name="Ocr.Copy" xml:space="preserve"><value>复制文本</value></data>
+  <data name="Ocr.Copied" xml:space="preserve"><value>文本已复制。</value></data>
+  <data name="Ocr.Modified" xml:space="preserve"><value>文本已修改。请复制以更新剪贴板。</value></data>
+  <data name="Ocr.RecognizedAndCopied" xml:space="preserve"><value>文本已识别并复制。</value></data>
+  <data name="Ocr.CopyError" xml:space="preserve"><value>无法将文本复制到剪贴板。</value></data>
+  <data name="Ocr.Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Ocr.Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="Settings.OpenTextResultAfterRecognition" xml:space="preserve"><value>识别文本后打开编辑器</value></data>
+  <data name="Settings.TextRecognitionGroup" xml:space="preserve"><value>文本识别</value></data>
+  <data name="Settings.CloseTextResultAfterCopy" xml:space="preserve"><value>复制文本后关闭编辑器</value></data>
 </root>
