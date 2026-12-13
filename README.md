@@ -11,16 +11,18 @@ Aprint is a Windows application for capturing, annotating, redacting, and sharin
 - Cropping, undo/redo, and tool preferences remembered between captures.
 - Create capture sessions from a Word `.docx` template, append screenshots to a working copy, and save the finished document to a configured folder or chosen path.
 - Configurable workflows to copy, save, open in the editor, or copy and save; global shortcuts, notifications, and startup with Windows.
+- Recognize and copy text locally with Windows OCR, with language selection and an editable text result.
 
 ## Getting Started
 
 Download the installer from [GitHub Releases](https://github.com/adrianoramos/aprint/releases).
 
+You can also download Aprint from the [Microsoft Store](https://apps.microsoft.com/detail/9NCPWS78QHD0).
+
 You can also install and update Aprint with:
 
 ```powershell
-winget install --id adrianoramos.Aprint --exact --source winget
-winget upgrade --id adrianoramos.Aprint --exact --source winget
+winget install --id 9NCPWS78QHD0 --source msstore --exact
 ```
 
 WinGet installs the required .NET 10 Desktop Runtime dependency automatically. The installer requires administrator privileges.
@@ -122,7 +124,7 @@ Open **Settings** from the tray menu. Options include:
 - **Editor:** automatic opening, initial window state, default or last-used tool, tool labels, saving without a dialog, closing after copying/saving, and closing after inactivity (30 seconds, 1, 3, or 5 minutes).
 - **General:** notifications and click behavior (do nothing, open the folder, open the file, or open the capture in the editor), capture sound, language, and startup with Windows.
 
-The language can follow Windows or be set to Brazilian Portuguese, U.S. English, Spanish, or Japanese. Changes in the Settings window are applied when you save.
+The language can follow Windows or be set to Brazilian Portuguese, U.S. English, Spanish, Japanese, German, French, Simplified Chinese, or Hindi. Changes in the Settings window are applied when you save.
 
 ## What Makes Aprint Useful
 
@@ -196,19 +198,5 @@ Build the publish output and installer in one step:
 The script uses the version provided in the command for both the application and installer. The GitHub workflow also calculates the version and applies it to the build, publish output, and installer. There is no default version stored in a shared MSBuild file.
 
 The installer is framework-dependent and requires the .NET 10 Desktop Runtime on the target computer. Microsoft's .NET 10 support on Windows 10 is limited to LTSC and Enterprise editions. The outputs in `artifacts/`, `bin/`, and `obj/` are generated locally and should not be committed.
-
-### Microsoft Store MSIX
-
-Build an x64 MSIX with the Partner Center identity:
-
-```powershell
-.\installer\scripts\build-msix.ps1 -Version 1.2.2
-```
-
-The script publishes a self-contained application and writes `artifacts/msix/Aprint-1.2.2-x64.msix`. It includes the .NET Desktop runtime and does not replace the Inno Setup installer. Use a stable `major.minor.patch` version with a nonzero major and components at most 65535; the MSIX version is `major.minor.patch.0`. Prerelease versions are not mapped to MSIX versions.
-
-The package is unsigned and intended for submission to Partner Center, not direct installation. The Store signs packages it publishes. For local testing or distribution outside the Store, sign it with a certificate whose subject matches the manifest publisher and establish trust on the test device. Run the Windows App Certification Kit and verify the submitted package in Partner Center before publishing.
-
-The GitHub workflow builds and tests the MSIX as a separate `Aprint-MSIX-Store-<version>` artifact for stable versions; prerelease tags skip MSIX generation. The existing GitHub release and WinGet installer remain unchanged. Choose a Store version deliberately for submission: workflow run-number versions are for CI and may not be suitable for a Store update.
 
 User settings are loaded and saved by `SettingsStore`. The application is Windows-only and uses Windows APIs for the system tray, global shortcuts, clipboard, screen capture, and OCR.
