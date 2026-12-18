@@ -1,6 +1,9 @@
 using Aprint.Application;
 using Aprint.Features.Settings;
 using Aprint.Infrastructure.Windows;
+using System.Runtime.InteropServices;
+using Windows.ApplicationModel;
+using Windows.ApplicationModel.Activation;
 
 namespace Aprint;
 
@@ -22,12 +25,30 @@ internal static class Program
         using var singleInstanceMutex = new Mutex(true, "Aprint.SingleInstance.Mutex", out var isNewInstance);
         if (!isNewInstance)
         {
-            MessageBox.Show(AppLocalization.Translate("App.AlreadyRunning"), AppLocalization.Translate("App.Name"),
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (ShouldShowAlreadyRunningMessage(GetActivationKind()))
+            {
+                MessageBox.Show(AppLocalization.Translate("App.AlreadyRunning"), AppLocalization.Translate("App.Name"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             return;
         }
 
         ApplicationConfiguration.Initialize();
         System.Windows.Forms.Application.Run(new TrayApplicationContext(settings, settingsStore, isFirstRun));
+    }
+
+    internal static bool ShouldShowAlreadyRunningMessage(ActivationKind? activationKind) =>
+        activationKind != ActivationKind.ToastNotification;
+
+    internal static ActivationKind? GetActivationKind()
+    {
+        try
+        {
+            return AppInstance.GetActivatedEventArgs()?.Kind;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
     }
 }
